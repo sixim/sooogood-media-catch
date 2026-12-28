@@ -1,5 +1,6 @@
 #if !MEDIAFETCH_STORE_PROFILE
 import Foundation
+import MediaFetchCloud
 import MediaFetchControl
 import MediaFetchCore
 import MediaFetchResolve
@@ -16,15 +17,19 @@ final class AgentControlBridge: ControlHandler, @unchecked Sendable {
     private weak var tools: ToolService?
     private weak var resolve: ResolveService?
     private weak var logins: StreamingSiteLoginStore?
+    private weak var cloud: CloudService?
+    private weak var rss: RSSService?
 
     @MainActor
     init(downloader: DownloaderService, torrents: TorrentService, tools: ToolService,
-         resolve: ResolveService, logins: StreamingSiteLoginStore) {
+         resolve: ResolveService, logins: StreamingSiteLoginStore, cloud: CloudService? = nil, rss: RSSService? = nil) {
         self.downloader = downloader
         self.torrents = torrents
         self.tools = tools
         self.resolve = resolve
         self.logins = logins
+        self.cloud = cloud
+        self.rss = rss
     }
 
     func handle(tool: String, arguments: [String: JSONValue]) async throws -> JSONValue {
@@ -50,6 +55,12 @@ final class AgentControlBridge: ControlHandler, @unchecked Sendable {
         case "run_tool": return try await runTool(args)
         case "get_transcript": return try getTranscript(args.string("path"))
         case "send_to_resolve": return try await sendToResolve(args)
+        case "add_download": return try await addDownload(args)
+        case "browse_cloud": return try await browseCloud(args)
+        case "download_cloud": return try await downloadCloud(args)
+        case "list_rss": return await listRSS()
+        case "add_rss_feed": return try await addRSSFeed(args)
+        case "add_rss_rule": return try await addRSSRule(args)
         default: throw ControlError.unknownMethod
         }
     }
@@ -64,6 +75,7 @@ final class AgentControlBridge: ControlHandler, @unchecked Sendable {
             "deno": .bool(health.jsRuntimePath != nil),
             "transmission": .bool(TransmissionDaemon.findExecutable() != nil),
             "whisper": .bool(ToolToolchain.local().whisper != nil),
+            "openlist": .bool(OpenListEngine.findExecutable() != nil),
             "davinci_resolve_installed": .bool(resolve?.isInstalled ?? false)
         ]
         if let models = tools?.installedModels { engines["whisper_models"] = .array(models.map { .string($0.lastPathComponent) }) }
@@ -74,7 +86,10 @@ final class AgentControlBridge: ControlHandler, @unchecked Sendable {
                 "video": .number(Double(downloader?.jobs.count ?? 0)),
                 "video_active": .number(Double(downloader?.jobs.filter { [.queued, .downloading, .packaging, .retrying, .suspended].contains($0.status) }.count ?? 0)),
                 "torrents": .number(Double(torrents?.torrents.count ?? 0)),
-                "tool_jobs": .number(Double(tools?.jobs.count ?? 0))
+                "tool_jobs": .number(Double(tools?.jobs.count ?? 0)),
+                "cloud": .number(Double(cloud?.jobs.count ?? 0)),
+                "cloud_active": .number(Double(cloud?.activeCount ?? 0)),
+                "rss_feeds": .number(Double(rss?.feeds.count ?? 0))
             ],
             "default_destination": .string(AgentPaths.defaultDestination.path),
             "allowed_roots": .array(AgentPaths.allowedRoots().map { .string($0.path) })
@@ -290,6 +305,9 @@ final class AgentControlBridge: ControlHandler, @unchecked Sendable {
         if kind == nil || kind == "all" || kind == "tools" {
             items += (tools?.jobs ?? []).suffix(limit).reversed().map(toolSummary)
         }
+        if kind == nil || kind == "all" || kind == "cloud" {
+            items += (cloud?.jobs ?? []).prefix(limit).map(cloudSummary)
+        }
         return ["tasks": .array(items)]
     }
 
@@ -339,14 +357,137 @@ final class AgentControlBridge: ControlHandler, @unchecked Sendable {
             tools.cancel(job.id)
             return toolSummary(job)
         }
+        if let job = cloudJob(id), let cloud {
+            switch action {
+            case .pause: cloud.pause(job.id)
+            case .resume, .retry: cloud.resume(job.id)
+            case .cancel: cloud.cancel(job.id)
+            }
+            return cloudSummary(cloud.jobs.first { $0.id == job.id } ?? job)
+        }
         throw ControlError.notFound(String(localized: "没有找到任务 \(id)"))
     }
 
     @MainActor private func readManifest(_ id: String) async throws -> JSONValue {
-        let path: String? = videoJob(id)?.manifestPath ?? torrents?.record(for: id.lowercased())?.manifestPath
+        let path: String? = videoJob(id)?.manifestPath ?? torrents?.record(for: id.lowercased())?.manifestPath ?? cloudJob(id)?.manifestPath
         guard let path else { throw ControlError.notFound(String(localized: "这个任务还没有清单（未完成或不存在）")) }
         let data = try Data(contentsOf: URL(fileURLWithPath: path))
         return try JSONDecoder().decode(JSONValue.self, from: data)
+    }
+
+    // MARK: Cloud & RSS
+
+    @MainActor private func cloudJob(_ id: String) -> CloudJob? {
+        guard let uuid = UUID(uuidString: id) else { return nil }
+        return cloud?.jobs.first { $0.id == uuid }
+    }
+
+    private func cloudSummary(_ job: CloudJob) -> JSONValue {
+        var summary: [String: JSONValue] = [
+            "id": .string(job.id.uuidString), "kind": "cloud", "title": .string(job.title), "state": .string(job.state.rawValue),
+            "progress": .number(job.fraction), "received_bytes": .number(Double(job.received)),
+            "destination": .string(job.destinationDirectory)
+        ]
+        if let total = job.total { summary["total_bytes"] = .number(Double(total)) }
+        if let provider = job.provider { summary["provider"] = .string(provider.rawValue) }
+        if let path = job.filePath { summary["file"] = .string(path) }
+        if let hash = job.sha256 { summary["sha256"] = .string(hash) }
+        if let error = job.error { summary["error"] = .string(error) }
+        return .object(summary)
+    }
+
+    /// A plain file URL or a cloud-drive share link.
+    @MainActor private func addDownload(_ args: Arguments) async throws -> JSONValue {
+        guard let cloud else { throw ControlError.failed(String(localized: "下载管理器不可用")) }
+        var text = try args.string("url")
+        if let code = try args.optionalString("access_code") { text += " 提取码: \(code)" }
+        let directory = try args.optionalString("directory").map { try AgentPaths.validatedFolder($0) }
+        guard let item = InputClassifier.classify(text).first(where: { $0.destination == .cloud || { if case .webMedia = $0 { return true }; return false }($0) }) else {
+            throw ControlError.invalidParams(String(localized: "url 不是网盘分享或文件链接"))
+        }
+        switch item {
+        case .cloudShare(let share):
+            switch try await cloud.addShare(share, directory: directory) {
+            case .queued(let jobs): return ["queued": .array(jobs.map(cloudSummary))]
+            case .mounted(let path):
+                return ["mounted": .string(path), "next": "Call browse_cloud with this path, then download_cloud with the paths to fetch."]
+            }
+        case .directFile(let url), .webMedia(let url):
+            let job = cloud.addDirect(url, referer: try args.optionalString("referer"), fileName: try args.optionalString("file_name"), directory: directory)
+            return ["queued": .array([cloudSummary(job)])]
+        default:
+            throw ControlError.invalidParams(String(localized: "url 不是网盘分享或文件链接"))
+        }
+    }
+
+    @MainActor private func browseCloud(_ args: Arguments) async throws -> JSONValue {
+        guard let cloud else { throw ControlError.failed(String(localized: "下载管理器不可用")) }
+        let path = try args.optionalString("path") ?? "/"
+        let entries = try await cloud.list(path, refresh: args.bool("refresh") ?? false)
+        return ["path": .string(path), "entries": .array(entries.prefix(1000).map { entry in
+            ["name": .string(entry.name), "path": .string(entry.path), "is_dir": .bool(entry.isDirectory), "bytes": .number(Double(entry.size))]
+        })]
+    }
+
+    @MainActor private func downloadCloud(_ args: Arguments) async throws -> JSONValue {
+        guard let cloud else { throw ControlError.failed(String(localized: "下载管理器不可用")) }
+        let directory = try args.optionalString("directory").map { try AgentPaths.validatedFolder($0) }
+        var entries: [OpenListEntry] = []
+        for path in try args.strings("paths") {
+            let parent = (path as NSString).deletingLastPathComponent
+            let name = (path as NSString).lastPathComponent
+            guard let entry = try await cloud.list(parent.isEmpty ? "/" : parent).first(where: { $0.name == name }) else {
+                throw ControlError.notFound(String(localized: "网盘里没有 \(path)"))
+            }
+            entries.append(entry)
+        }
+        let jobs = try await cloud.download(entries, directory: directory)
+        return ["queued": .array(jobs.prefix(200).map(cloudSummary)), "count": .number(Double(jobs.count))]
+    }
+
+    @MainActor private func listRSS() async -> JSONValue {
+        guard let rss else { return ["feeds": [], "rules": []] }
+        return [
+            "feeds": .array(rss.feeds.map { feed in
+                ["id": .string(feed.id.uuidString), "name": .string(feed.name), "url": .string(feed.url), "enabled": .bool(feed.enabled),
+                 "interval_minutes": .number(Double(feed.intervalMinutes)), "error": feed.lastError.map(JSONValue.string) ?? .null]
+            }),
+            "rules": .array(rss.rules.map { rule in
+                ["id": .string(rule.id.uuidString), "name": .string(rule.name), "enabled": .bool(rule.enabled),
+                 "must_contain": .string(rule.mustContain), "must_not_contain": .string(rule.mustNotContain),
+                 "regex": .bool(rule.useRegex), "one_per_episode": .bool(rule.smartEpisodeFilter)]
+            }),
+            "recent_downloads": .array(rss.downloadedLog.prefix(20).map { ["title": .string($0.title), "rule": .string($0.rule)] })
+        ]
+    }
+
+    @MainActor private func addRSSFeed(_ args: Arguments) async throws -> JSONValue {
+        guard UserDefaults.standard.bool(forKey: "MediaFetch.torrent.noticeAccepted") else {
+            throw ControlError.forbidden(String(localized: "用户尚未在应用的 Torrent 页确认使用说明；请让用户先在应用内确认"))
+        }
+        guard let rss else { throw ControlError.failed(String(localized: "RSS 服务不可用")) }
+        do {
+            let feed = try rss.addFeed(name: try args.optionalString("name") ?? "", url: try args.string("url"),
+                                       intervalMinutes: args.int("interval_minutes") ?? 30)
+            await rss.refresh(feed.id)
+            let current = rss.feeds.first { $0.id == feed.id } ?? feed
+            return ["id": .string(feed.id.uuidString), "name": .string(current.name), "items": .number(Double(rss.items[feed.id]?.count ?? 0)),
+                    "error": current.lastError.map(JSONValue.string) ?? .null]
+        } catch {
+            throw ControlError.invalidParams(error.localizedDescription)
+        }
+    }
+
+    @MainActor private func addRSSRule(_ args: Arguments) async throws -> JSONValue {
+        guard let rss else { throw ControlError.failed(String(localized: "RSS 服务不可用")) }
+        let feeds = try (args.raw["feed_ids"] == nil ? [] : args.strings("feed_ids")).compactMap(UUID.init(uuidString:))
+        let rule = RSSRule(name: try args.string("name"), feedIDs: feeds, mustContain: try args.optionalString("must_contain") ?? "",
+                           mustNotContain: try args.optionalString("must_not_contain") ?? "", useRegex: args.bool("regex") ?? false,
+                           smartEpisodeFilter: args.bool("one_per_episode") ?? true,
+                           downloadDirectory: try args.optionalString("directory").map { try AgentPaths.validatedFolder($0).path })
+        guard rule.isValid else { throw ControlError.invalidParams(String(localized: "正则表达式无效")) }
+        rss.saveRule(rule)
+        return ["id": .string(rule.id.uuidString), "name": .string(rule.name)]
     }
 
     // MARK: Torrent, tools, Resolve

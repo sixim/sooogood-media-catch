@@ -19,6 +19,8 @@ struct TorrentView: View {
     @State private var isDropTargeted = false
     @AppStorage("MediaFetch.torrent.noticeAccepted") private var noticeAccepted = false
     @AppStorage("MediaFetch.torrent.selectFiles") private var selectFiles = true
+    @EnvironmentObject private var rss: RSSService
+    @State private var showRSS = false
 
     var body: some View {
         ZStack {
@@ -77,6 +79,13 @@ struct TorrentView: View {
                     .foregroundStyle(MediaFetchTheme.secondaryText)
             }
             Spacer()
+            if service.engineInstalled && noticeAccepted {
+                Button { showRSS = true } label: {
+                    Label("RSS 订阅\(rss.rules.isEmpty ? "" : " · \(rss.rules.filter(\.enabled).count)")", systemImage: "dot.radiowaves.up.forward")
+                }
+                .buttonStyle(.bordered)
+                .sheet(isPresented: $showRSS) { RSSView(service: rss) { showRSS = false } }
+            }
             StatusPill(text: engineText, systemImage: engineSymbol, color: engineColor)
         }
     }

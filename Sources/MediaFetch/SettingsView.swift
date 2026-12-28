@@ -22,6 +22,7 @@ struct SettingsView: View {
 #if !MEDIAFETCH_STORE_PROFILE
                     DependencyStatusPanel()
                     TorrentSettingsPanel()
+                    CloudSettingsPanel()
                     ResolveSettingsPanel()
                     ShortcutSettingsPanel()
                     AgentSettingsPanelContainer()

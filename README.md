@@ -31,6 +31,10 @@ Other options: `--no-deps`, `--dir <folder>`, `--version vX.Y.Z`, `--open`. The 
 - **Creator toolbox** — hardware ProRes Proxy / LT / 422, DNxHR, H.264 proxies, HEVC, lossless audio extraction, WAV, GIF and on-device whisper.cpp transcription.
 - **Courses & playlists** — YouTube playlists, Udemy and Bilibili courses expand by chapter; DRM-protected lessons are skipped.
 - **Torrents** — magnet links and `.torrent` files through a private, local Transmission engine, with file selection, sequential download and seeding limits.
+- **RSS auto-download** — subscribe to tracker / release-group feeds (RSS, Atom, nyaa / torrent extensions) with include / exclude / regex / size rules and a smart "once per episode" filter. Subscribing never floods the queue with the backlog.
+- **Cloud drives & direct links** — share links from Baidu, Quark, UC, Aliyun, Thunder, 115, 123, Tianyi, Lanzou, PikPak, Dropbox, Google Drive, OneDrive, MEGA and TeraBox. The access code is picked up from the share text. Drive accounts and shares go through a private local [OpenList](https://github.com/OpenListTeam/OpenList) engine (loopback only, admin password in the Keychain). Browse a drive and download files or whole folders.
+- **Download manager** — multi-connection segmented downloads with resume across restarts, expired-link refresh, retries, speed limits, a disk-space check, no overwrites and a SHA-256 manifest per download. Connections are kept low for drives that police them (Baidu, Quark…). Drive speed limits and paid tiers are never bypassed.
+- **Auto-capture** — optional clipboard watching that offers copied share links, files, magnets and video links. There is also a Chrome / Firefox extension (`BrowserExtension/`) with context menus, page link scanning and optional download takeover, using a local `sooogood://` URL with no cookies. Every browser request asks before anything is added.
 - **AI agents (MCP)** — `sooogood-mcp` lets Claude Code, Hermes and other agents analyze, queue, check and send to Resolve. No delete operations are exposed.
 - **Move to…** — move finished packages to another folder or disk; copies across disks are verified against the manifest before the original is removed.
 - **Six languages** — English, Français, Deutsch, 日本語, 한국어, 中文.
@@ -65,7 +69,7 @@ brew install yt-dlp ffmpeg deno
 Optional, only for the matching features:
 
 ```bash
-brew install transmission-cli whisper-cpp
+brew install transmission-cli whisper-cpp openlist
 ```
 
 ## Build and run
@@ -97,6 +101,7 @@ claude mcp add sooogood -- "/path/to/Sooogood Media Catch.app/Contents/MacOS/soo
 - Music quality depends on your own account. Tracks a platform has no rights to are flagged as such, and region checks are not bypassed.
 - QQ Music works with a QQ-number sign-in; WeChat sign-in is not supported by the download engine.
 - Sites change often — keep yt-dlp current with `brew upgrade yt-dlp`.
+- Cloud-drive speed follows your own membership. Speed limits, captchas and paid tiers are not bypassed, and credentials are only those you obtain from the drive itself.
 
 **Only download content you own, are licensed for, or that the platform explicitly allows you to save.**
 

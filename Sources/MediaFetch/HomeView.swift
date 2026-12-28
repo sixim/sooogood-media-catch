@@ -126,6 +126,14 @@ struct HomeView: View {
             )
 
             CompactNavigationCard(
+                title: String(localized: "网盘"),
+                subtitle: String(localized: "分享链接 · 直链 · 多线程"),
+                systemImage: "externaldrive.connected.to.line.below",
+                badge: nil,
+                action: { navigate(.cloud) }
+            )
+
+            CompactNavigationCard(
                 title: "Torrent",
                 subtitle: String(localized: "磁力链接与 .torrent 文件"),
                 systemImage: "point.3.connected.trianglepath.dotted",

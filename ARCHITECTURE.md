@@ -14,7 +14,9 @@ Sooogood Media Catch（SwiftUI App 组合层；内部 target 保留为 MediaFetc
 │   └── MediaFetchCore
 ├── MediaFetchTools（仅 Local：ffmpeg / whisper.cpp 工具箱）
 │   └── MediaFetchCore
-└── MediaFetchControl（仅 Local：控制协议、Unix socket、MCP 会话）
+├── MediaFetchControl（仅 Local：控制协议、Unix socket、MCP 会话）
+│   └── MediaFetchCore
+└── MediaFetchCloud（仅 Local：多线程 HTTP 下载引擎、OpenList 网盘引擎与 API、网盘下载队列）
     └── MediaFetchCore
 sooogood-mcp（可执行文件，stdio MCP → 应用控制端口）
 └── MediaFetchControl
@@ -42,6 +44,14 @@ sooogood-mcp（可执行文件，stdio MCP → 应用控制端口）
 - `MediaFetchResolve`：`ResolveImportPlanner` 是纯函数（素材包 → 导入请求，读取 manifest 里的来源信息）；`ResolveBridge` 用内嵌 Python 脚本调用 `DaVinciResolveScript`，请求经 stdin 传入、JSON 从 stdout 返回；`ResolveService` 是 UI façade，并负责写 `resolve-imports.json`。测试用假的 `DaVinciResolveScript` 模块驱动真实的 Python 脚本；设置 `MF_LIVE_RESOLVE=1` 可以对真实达芬奇做只读连接测试。
 - `MediaFetchTools`：`FFmpegCommandBuilder`（纯函数，负责预设 → 参数）、`ToolEngine`（探测、执行、转录）、`ToolService`（单并发队列，因为 ffmpeg 和 whisper 都会占满机器）。衍生文件记录 `DerivativeLog` 放在 Core，所以达芬奇模块不依赖工具箱也能读到代理关系。
 - `MediaFetchControl`：`ControlTool.all` 是工具清单的唯一来源，应用和 helper 共用；`ControlServer` / `ControlClient` 使用按行分隔的 JSON，走 0600 Unix socket，并用 `getpeereid` 校验调用方是同一用户；`MCPSession` 是可单测的纯协议层。应用侧的 `AgentControlBridge` 只调用现有服务，不另写一套业务逻辑；路径限制集中在 `AgentPaths`。新增工具时先改 `ControlTool.all`，再在 bridge 里实现，并在测试里确认仍然没有删除类工具。
+- `MediaFetchCloud`：
+  - `SegmentedDownload` 是独立的 HTTP 下载引擎：按 Range 分段，状态写在 `<文件>.sooogood-part.json`，靠 ETag/Last-Modified 加 `If-Range` 识别服务器上文件的变化；`LinkRefresher` 在 403/410 时换新链接；不保存 Header 和 Cookie。
+  - `OpenListEngine` 管理私有的 OpenList 子进程，用法照搬 `TransmissionDaemon`：只监听 loopback、随机端口、sh 看门狗、钥匙串密码，并合并 `config.json` 关闭 FTP/SFTP/S3。
+  - `OpenListClient` 只用公开 HTTP API（auth/login、admin/driver|storage、fs/list|get、`/p/` 代理下载）。驱动字段从运行中的引擎读取，驱动改名时会降级为「不支持」，而不是挂出坏的存储。
+  - `CloudService` 是 UI façade（队列、历史、清单、按网盘限制线程数）。分享链接识别 `CloudShareLink` 放在 Core，因为输入分类也要用。
+  - 只以独立进程调用 OpenList（AGPL-3.0），不链接其代码。整个模块用 `#if !MEDIAFETCH_STORE_PROFILE` 包住。
+- RSS（`MediaFetchTorrent/RSSFeedParser`、`RSSService`）：解析器和规则匹配（`RSSRule.matches`、`EpisodeKey`）都是纯函数。服务通过注入的 `sink` 把种子交给 `TorrentService`，GUID 按订阅、按先后顺序截断保存，这样不会重复下载。
+- 自动抓取：`ClipboardWatcher` 和 `BrowserRequest`（`sooogood://add`）都只产生 `IntakeOffer`，由用户确认后走 `IntakeCoordinator.route`。浏览器请求不接受 Cookie，`file:`/`javascript:` 等协议一律丢弃。浏览器扩展源码在 `BrowserExtension/`，不参与 Swift 构建。
 - Local 专属模块（Torrent，以及后续的 MCP、工具箱）每个源文件都必须带编译边界，App 层的入口也放在同样的条件编译里。
 
 ## 版本与迁移策略

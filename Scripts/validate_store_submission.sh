@@ -165,14 +165,14 @@ if rg -n '(/opt/homebrew|/usr/local/bin|/usr/bin/ffprobe)' "$project_dir/Sources
     print "Confirm the Store build selects AudioToolchain.native() and NativeAudioScanner()."
 fi
 
-# Local-only capabilities (BitTorrent, MCP, creator tools) must stay out of the Store profile.
+# Local-only capabilities (BitTorrent, RSS, cloud drives, MCP, creator tools) must stay out of the Store profile.
 for key in CFBundleURLTypes CFBundleDocumentTypes UTImportedTypeDeclarations; do
     if plutil -extract "$key" raw -o - "$project_dir/Resources/Info-Store.plist" >/dev/null 2>&1; then
         print -u2 "Info-Store.plist 不得注册 $key（magnet / .torrent 关联仅限 Local profile）"
         exit 2
     fi
 done
-for dir in MediaFetchTorrent MediaFetchControl MediaFetchTools MediaFetchResolve; do
+for dir in MediaFetchTorrent MediaFetchControl MediaFetchTools MediaFetchResolve MediaFetchCloud; do
     [[ -d "$project_dir/Sources/$dir" ]] || continue
     for file in "$project_dir/Sources/$dir"/*.swift(N); do
         rg -q '^#if !MEDIAFETCH_STORE_PROFILE' "$file" || { print -u2 "$file 缺少 #if !MEDIAFETCH_STORE_PROFILE 编译边界"; exit 2; }

@@ -488,6 +488,40 @@
         }
       }
     },
+    "%@ 分享链接": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@-Freigabelink"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ share link"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lien de partage %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ の共有リンク"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 공유 링크"
+          }
+        }
+      }
+    },
     "%@ 只读取曲目、专辑和歌单信息。音频仍来自你选择的本地资料夹或明确授权的 DRM-free 直链。": {
       "localizations": {
         "de": {
@@ -884,6 +918,148 @@
         }
       }
     },
+    "%lld 个磁力/种子": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Magnet-/Torrent-Links"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld magnet/torrent links"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld liens magnet/torrent"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マグネット/トレント %lld 件"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마그넷/토렌트 %lld개"
+          }
+        }
+      }
+    },
+    "%lld 个网盘/文件链接": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Cloud-/Dateilinks"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld cloud/file links"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld liens cloud/fichier"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウド/ファイルリンク %lld 件"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라우드/파일 링크 %lld개"
+          }
+        }
+      }
+    },
+    "%lld 个视频链接": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Videolinks"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld video links"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld liens vidéo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動画リンク %lld 件"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "동영상 링크 %lld개"
+          }
+        }
+      }
+    },
+    "%lld 个进行中 · 共 %lld 个": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld aktiv · %2$lld insgesamt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld active · %2$lld total"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld en cours · %2$lld au total"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "進行中 %1$lld 件 · 全 %2$lld 件"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "진행 중 %1$lld개 · 전체 %2$lld개"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld 个进行中 · 共 %2$lld 个"
+          }
+        }
+      }
+    },
     "%lld 个连接": {
       "localizations": {
         "de": {
@@ -914,6 +1090,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "연결 %lld개"
+          }
+        }
+      }
+    },
+    "%lld 个音乐链接": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Musiklinks"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld music links"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld liens musicaux"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音楽リンク %lld 件"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음악 링크 %lld개"
           }
         }
       }
@@ -988,6 +1198,40 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$lld 小时 %2$lld 分钟"
+          }
+        }
+      }
+    },
+    "%lld 线程": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Verbindungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld connections"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld connexions"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 接続"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결 %lld개"
           }
         }
       }
@@ -1272,6 +1516,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "12fps, 너비 640, 팔레트 최적화"
+          }
+        }
+      }
+    },
+    "123 云盘": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "123pan"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "123pan"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "123pan"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "123pan"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "123pan"
+          }
+        }
+      }
+    },
+    "15 秒内没有响应": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Antwort innerhalb von 15 Sekunden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No response within 15 seconds"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune réponse en 15 secondes"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 秒以内に応答がありません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15초 안에 응답이 없습니다"
           }
         }
       }
@@ -2064,6 +2376,40 @@
         }
       }
     },
+    "OpenList 引擎 · 只监听本机，管理员密码保存在钥匙串": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenList-Engine · nur auf diesem Mac erreichbar, Admin-Passwort im Schlüsselbund"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenList engine · listens on this Mac only, admin password kept in the Keychain"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moteur OpenList · n’écoute que sur ce Mac, mot de passe admin dans le trousseau"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenList エンジン · この Mac のみで待ち受け、管理者パスワードはキーチェーンに保存"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenList 엔진 · 이 Mac에서만 수신, 관리자 암호는 키체인에 저장"
+          }
+        }
+      }
+    },
     "PCM 24-bit 48 kHz，Logic / Fairlight 直接可用": {
       "localizations": {
         "de": {
@@ -2264,6 +2610,216 @@
           "stringUnit": {
             "state": "translated",
             "value": "RPC가 10초 안에 응답하지 않았습니다"
+          }
+        }
+      }
+    },
+    "RSS 地址": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS-Adresse"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS URL"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "URL du flux RSS"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS の URL"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS 주소"
+          }
+        }
+      }
+    },
+    "RSS 服务不可用": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS-Dienst nicht verfügbar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS service unavailable"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Service RSS indisponible"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS サービスを利用できません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS 서비스를 사용할 수 없습니다"
+          }
+        }
+      }
+    },
+    "RSS 自动下载失败：%@ — %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS-Auto-Download fehlgeschlagen: %1$@ – %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS auto-download failed: %1$@ — %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec du téléchargement RSS automatique : %1$@ — %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS 自動ダウンロードに失敗しました：%1$@ — %2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS 자동 다운로드 실패: %1$@ — %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "new",
+            "value": "RSS 自动下载失败：%1$@ — %2$@"
+          }
+        }
+      }
+    },
+    "RSS 订阅%@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS-Feeds%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS feeds%@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flux RSS%@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS 購読%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS 구독%@"
+          }
+        }
+      }
+    },
+    "RSS 订阅与自动下载": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS-Feeds und automatischer Download"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS feeds and auto-download"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flux RSS et téléchargement automatique"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS 購読と自動ダウンロード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RSS 구독 및 자동 다운로드"
+          }
+        }
+      }
+    },
+    "SHA-256 %@…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SHA-256 %@…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SHA-256 %@…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SHA-256 %@…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SHA-256 %@…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SHA-256 %@…"
           }
         }
       }
@@ -3951,6 +4507,40 @@
         }
       }
     },
+    "UC 网盘": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UC Drive"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UC Drive"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UC Drive"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UC ドライブ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UC 드라이브"
+          }
+        }
+      }
+    },
     "Udemy 课程需要登录已购买课程的账号；受 DRM 保护的课时会被跳过。": {
       "localizations": {
         "de": {
@@ -4425,6 +5015,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "torrent_add가 토렌트 정보를 반환하지 않았습니다"
+          }
+        }
+      }
+    },
+    "url 不是网盘分享或文件链接": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "url ist weder ein Cloud-Freigabe- noch ein Dateilink"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "url is not a cloud share or file link"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "url n’est ni un lien de partage cloud ni un lien de fichier"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "url はクラウド共有リンクでもファイルリンクでもありません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "url이 클라우드 공유나 파일 링크가 아닙니다"
           }
         }
       }
@@ -4986,6 +5610,40 @@
         }
       }
     },
+    "下载中 %lld%%": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lädt %lld %%"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading %lld%%"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement %lld %%"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロード中 %lld%%"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다운로드 중 %lld%%"
+          }
+        }
+      }
+    },
     "下载任务": {
       "localizations": {
         "de": {
@@ -5496,6 +6154,40 @@
         }
       }
     },
+    "下载整个文件夹": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganzen Ordner laden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download the whole folder"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécharger tout le dossier"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォルダごとダウンロード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "폴더 전체 다운로드"
+          }
+        }
+      }
+    },
     "下载时使用 %@": {
       "localizations": {
         "de": {
@@ -5666,6 +6358,40 @@
         }
       }
     },
+    "下载管理器不可用": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download-Manager nicht verfügbar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download manager unavailable"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestionnaire de téléchargements indisponible"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロードマネージャを利用できません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다운로드 관리자를 사용할 수 없습니다"
+          }
+        }
+      }
+    },
     "下载设置": {
       "localizations": {
         "de": {
@@ -5730,6 +6456,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "선택한 %lld곡 다운로드"
+          }
+        }
+      }
+    },
+    "下载选中（%lld）": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auswahl laden (%lld)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download selected (%lld)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécharger la sélection (%lld)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択項目をダウンロード（%lld）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택 항목 다운로드(%lld)"
+          }
+        }
+      }
+    },
+    "下载链接已过期，需要重新获取": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Downloadlink ist abgelaufen und muss neu abgerufen werden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The download link expired and must be fetched again"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le lien de téléchargement a expiré et doit être récupéré à nouveau"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロードリンクの期限が切れました。再取得が必要です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다운로드 링크가 만료되어 다시 받아야 합니다"
+          }
+        }
+      }
+    },
+    "下载队列": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloads"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloads"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargements"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロード一覧"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다운로드 목록"
           }
         }
       }
@@ -5870,6 +6698,40 @@
         }
       }
     },
+    "不提示，直接添加": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Nachfrage hinzufügen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add without asking"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter sans demander"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認せずに追加"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "묻지 않고 추가"
+          }
+        }
+      }
+    },
     "不支持此音频格式：%@": {
       "localizations": {
         "de": {
@@ -5934,6 +6796,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "지원하지 않는 링크"
+          }
+        }
+      }
+    },
+    "不是 HTTP 响应": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine HTTP-Antwort"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not an HTTP response"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réponse non HTTP"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP 応答ではありません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP 응답이 아닙니다"
+          }
+        }
+      }
+    },
+    "不是有效的 RSS/Atom 订阅：%@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein gültiger RSS-/Atom-Feed: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not a valid RSS/Atom feed: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flux RSS/Atom non valide : %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有効な RSS/Atom フィードではありません：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "유효한 RSS/Atom 피드가 아닙니다: %@"
           }
         }
       }
@@ -7061,6 +7991,40 @@
         }
       }
     },
+    "使用 Torrent 默认下载位置": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torrent-Standardordner verwenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use the Torrent default folder"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser le dossier Torrent par défaut"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torrent の既定の保存先を使用"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torrent 기본 폴더 사용"
+          }
+        }
+      }
+    },
     "使用前请确认": {
       "localizations": {
         "de": {
@@ -7231,6 +8195,40 @@
         }
       }
     },
+    "使用正则表达式": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reguläre Ausdrücke verwenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use regular expressions"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser des expressions régulières"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正規表現を使う"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정규식 사용"
+          }
+        }
+      }
+    },
     "使用此来源": {
       "localizations": {
         "de": {
@@ -7295,6 +8293,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "음악 다운로드 폴더 사용"
+          }
+        }
+      }
+    },
+    "保存": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sichern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장"
           }
         }
       }
@@ -7465,6 +8497,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "플랫폼이 제공하는 미디어 스트림을 저장하고, 내 음악 보관함도 정리"
+          }
+        }
+      }
+    },
+    "保存并连接": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sichern und verbinden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save and connect"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer et connecter"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存して接続"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장 후 연결"
           }
         }
       }
@@ -7640,6 +8706,40 @@
         }
       }
     },
+    "停止（保留已下载部分）": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppen (Geladenes bleibt erhalten)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop (keeps what was downloaded)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter (conserve la partie téléchargée)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止（ダウンロード済みの部分は残ります）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중지(받은 부분은 유지)"
+          }
+        }
+      }
+    },
     "允许本机 agent 通过 MCP 控制（仅限当前用户的本机进程）": {
       "localizations": {
         "de": {
@@ -7670,6 +8770,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "로컬 에이전트가 MCP로 제어하도록 허용(현재 사용자의 로컬 프로세스만)"
+          }
+        }
+      }
+    },
+    "先在「网盘」页登录%@账号": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melde dich zuerst auf der Cloud-Seite bei deinem %@-Konto an"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to your %@ account on the Cloud page first"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez d’abord votre compte %@ dans la page Cloud"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先に「クラウド」ページで %@ アカウントにログインしてください"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "먼저 클라우드 페이지에서 %@ 계정에 로그인하세요"
           }
         }
       }
@@ -7844,6 +8978,40 @@
         }
       }
     },
+    "全部刷新": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle aktualisieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh all"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout actualiser"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて更新"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 새로 고침"
+          }
+        }
+      }
+    },
     "全部加入（%lld）": {
       "localizations": {
         "de": {
@@ -7874,6 +9042,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "모두 추가(%lld)"
+          }
+        }
+      }
+    },
+    "全部暂停": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle pausieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause all"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout suspendre"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて一時停止"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 일시 정지"
+          }
+        }
+      }
+    },
+    "全部继续": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle fortsetzen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume all"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout reprendre"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて再開"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 재개"
           }
         }
       }
@@ -8322,6 +9558,40 @@
         }
       }
     },
+    "分享链接 · 直链 · 多线程": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freigaben · Direktlinks · mehrere Verbindungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share links · direct links · multi-connection"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partages · liens directs · multi-connexion"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有リンク · 直リンク · マルチ接続"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공유 링크 · 직접 링크 · 다중 연결"
+          }
+        }
+      }
+    },
     "分别保存平台直接提供的视频流和音频流，内容不转码、不合并。": {
       "localizations": {
         "de": {
@@ -8386,6 +9656,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "해상도"
+          }
+        }
+      }
+    },
+    "刷新后显示条目": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einträge erscheinen nach dem Aktualisieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Items appear after a refresh"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les éléments apparaissent après actualisation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新すると項目が表示されます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새로 고치면 항목이 표시됩니다"
           }
         }
       }
@@ -8458,6 +9762,40 @@
         }
       }
     },
+    "剩余 %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "noch %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ left"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ restantes"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "残り %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 남음"
+          }
+        }
+      }
+    },
     "剩余 %@ 秒": {
       "localizations": {
         "de": {
@@ -8488,6 +9826,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@초 남음"
+          }
+        }
+      }
+    },
+    "剪贴板里有可下载的链接": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Zwischenablage enthält ladbare Links"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The clipboard has downloadable links"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le presse-papiers contient des liens téléchargeables"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリップボードにダウンロードできるリンクがあります"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클립보드에 다운로드할 수 있는 링크가 있습니다"
           }
         }
       }
@@ -8727,6 +10099,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "대기열에 추가(%lld)"
+          }
+        }
+      }
+    },
+    "包括订阅前已有的旧条目": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inklusive Einträgen von vor dem Abonnieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Includes items from before you subscribed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inclut les éléments antérieurs à l’abonnement"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購読前からある項目も含みます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구독 전부터 있던 항목도 포함"
           }
         }
       }
@@ -9173,6 +10579,40 @@
         }
       }
     },
+    "取消订阅（已下载的不受影响）": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abo beenden (Downloads bleiben erhalten)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsubscribe (downloads are kept)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se désabonner (les téléchargements sont conservés)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購読を解除（ダウンロード済みは残ります）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구독 취소(받은 항목은 유지)"
+          }
+        }
+      }
+    },
     "受保护平台": {
       "localizations": {
         "de": {
@@ -9237,6 +10677,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 계정으로 볼 수 없는 강의가 %lld개 더 있어(보통 구매 또는 로그인 필요) 숨겼습니다."
+          }
+        }
+      }
+    },
+    "只从列表移除，不会删除文件": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernt nur aus der Liste; Dateien werden nicht gelöscht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removes from the list only; files are not deleted"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retire de la liste uniquement ; les fichiers ne sont pas supprimés"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リストから外すだけで、ファイルは削除しません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "목록에서만 제거하며 파일은 삭제하지 않습니다"
           }
         }
       }
@@ -9407,6 +10881,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "저장이 명시적으로 허락된 HTTPS 오디오 파일 주소만 받습니다. Spotify와 Spotify CDN 주소는 받지 않습니다."
+          }
+        }
+      }
+    },
+    "只移除 Sooogood 里的登录，不影响网盘里的文件和已下载的文件。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernt nur die Anmeldung in Sooogood. Dateien in der Cloud und geladene Dateien bleiben unberührt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only removes the sign-in from Sooogood. Files in the drive and downloaded files are not affected."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retire seulement la connexion dans Sooogood. Les fichiers du cloud et les fichiers téléchargés ne sont pas touchés."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sooogood のログインだけを外します。クラウド上のファイルやダウンロード済みのファイルには影響しません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sooogood의 로그인만 제거합니다. 클라우드의 파일과 받은 파일에는 영향이 없습니다."
           }
         }
       }
@@ -9679,6 +11187,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "병합"
+          }
+        }
+      }
+    },
+    "同一集被不同字幕组或分辨率重复发布时，只下载最先出现的那个": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erscheint dieselbe Folge erneut von einer anderen Gruppe oder in anderer Auflösung, wird nur die erste geladen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When the same episode is released again by another group or in another resolution, only the first one is downloaded"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si le même épisode est republié par un autre groupe ou dans une autre résolution, seul le premier est téléchargé"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じ話が別の字幕グループや解像度で再配布されても、最初の 1 つだけをダウンロードします"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "같은 회차가 다른 자막팀이나 해상도로 다시 올라와도 처음 것만 다운로드합니다"
+          }
+        }
+      }
+    },
+    "同时下载 %lld 个": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld gleichzeitig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld at a time"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld à la fois"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同時に %lld 件"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "동시에 %lld개"
+          }
+        }
+      }
+    },
+    "名称": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름"
           }
         }
       }
@@ -10295,6 +11905,40 @@
         }
       }
     },
+    "在访达中显示": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Finder zeigen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show in Finder"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher dans le Finder"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder に表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder에서 보기"
+          }
+        }
+      }
+    },
     "城市边缘": {
       "localizations": {
         "de": {
@@ -10806,6 +12450,40 @@
         }
       }
     },
+    "天翼云盘": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tianyi Cloud"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tianyi Cloud"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tianyi Cloud"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "天翼クラウド"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "톈이 클라우드"
+          }
+        }
+      }
+    },
     "失败": {
       "localizations": {
         "de": {
@@ -10876,6 +12554,40 @@
           "stringUnit": {
             "state": "new",
             "value": "失败 · %1$@：%2$@"
+          }
+        }
+      }
+    },
+    "夸克网盘": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quark Drive"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quark Drive"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quark Drive"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quark ドライブ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quark 드라이브"
           }
         }
       }
@@ -11186,6 +12898,40 @@
         }
       }
     },
+    "完成": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminé"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "완료"
+          }
+        }
+      }
+    },
     "实际执行的命令": {
       "localizations": {
         "de": {
@@ -11318,6 +13064,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "컨테이너"
+          }
+        }
+      }
+    },
+    "对当前条目执行规则": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regeln auf aktuelle Einträge anwenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply rules to current items"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appliquer les règles aux éléments actuels"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在の項目にルールを適用"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현재 항목에 규칙 적용"
           }
         }
       }
@@ -11863,6 +13643,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "도구 상자 기록을 저장할 수 없습니다: %@"
+          }
+        }
+      }
+    },
+    "已从剪贴板添加 %lld 个下载": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Downloads aus der Zwischenablage hinzugefügt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added %lld downloads from the clipboard"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld téléchargements ajoutés depuis le presse-papiers"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリップボードから %lld 件を追加しました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클립보드에서 다운로드 %lld개를 추가했습니다"
           }
         }
       }
@@ -12593,6 +14407,108 @@
         }
       }
     },
+    "已打开分享，选择要下载的文件": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freigabe geöffnet. Wähle die zu ladenden Dateien"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share opened. Choose the files to download"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partage ouvert. Choisissez les fichiers à télécharger"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有を開きました。ダウンロードするファイルを選んでください"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공유를 열었습니다. 다운로드할 파일을 고르세요"
+          }
+        }
+      }
+    },
+    "已打开的分享：%lld 个": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geöffnete Freigaben: %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opened shares: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partages ouverts : %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開いている共有：%lld 件"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "열린 공유: %lld개"
+          }
+        }
+      }
+    },
+    "已按规则添加 %lld 个": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld per Regel hinzugefügt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added %lld by rule"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ajoutés selon les règles"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ルールで %lld 件を追加しました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "규칙으로 %lld개를 추가했습니다"
+          }
+        }
+      }
+    },
     "已暂停": {
       "localizations": {
         "de": {
@@ -12759,6 +14675,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "유효한 링크 %lld개를 찾았습니다. 차례로 대기열에 추가합니다."
+          }
+        }
+      }
+    },
+    "已添加": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinzugefügt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutés"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "追加済み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "추가됨"
           }
         }
       }
@@ -14005,6 +15955,74 @@
         }
       }
     },
+    "当前网盘引擎不支持：%@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Cloud-Engine unterstützt nicht: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The cloud engine does not support: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le moteur cloud ne prend pas en charge : %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウドエンジンが未対応：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라우드 엔진이 지원하지 않음: %@"
+          }
+        }
+      }
+    },
+    "当前网盘引擎版本不支持 %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Version der Cloud-Engine unterstützt %@ nicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This cloud engine version does not support %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette version du moteur cloud ne prend pas en charge %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このバージョンのクラウドエンジンは %@ に未対応です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 버전의 클라우드 엔진은 %@를 지원하지 않습니다"
+          }
+        }
+      }
+    },
     "当前账号没有「%@」可用；最高 %@": {
       "localizations": {
         "de": {
@@ -14079,6 +16097,74 @@
         }
       }
     },
+    "必须包含（空格分隔都要有，| 表示或）": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muss enthalten (alle durch Leerzeichen getrennten Wörter; | bedeutet oder)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Must contain (all space-separated words; | means or)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doit contenir (tous les mots séparés par des espaces ; | signifie ou)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "含む語（スペース区切りはすべて必須、| は「または」）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "포함할 단어(공백으로 구분된 단어 모두, |는 또는)"
+          }
+        }
+      }
+    },
+    "必须匹配（正则）": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muss passen (Regex)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Must match (regex)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doit correspondre (regex)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一致させる（正規表現）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일치해야 함(정규식)"
+          }
+        }
+      }
+    },
     "快捷操作": {
       "localizations": {
         "de": {
@@ -14109,6 +16195,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "빠른 작업"
+          }
+        }
+      }
+    },
+    "忽略": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignore"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無視"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "무시"
           }
         }
       }
@@ -14177,6 +16297,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "처리하는 항목"
+          }
+        }
+      }
+    },
+    "所选文件夹里没有文件": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der gewählte Ordner enthält keine Dateien"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The selected folder has no files"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le dossier sélectionné ne contient aucun fichier"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択したフォルダにファイルがありません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택한 폴더에 파일이 없습니다"
+          }
+        }
+      }
+    },
+    "手动": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manuell"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manuel"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手動"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "수동"
           }
         }
       }
@@ -15309,6 +17497,40 @@
         }
       }
     },
+    "排队中": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Warteschlange"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queued"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待機中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대기 중"
+          }
+        }
+      }
+    },
     "排队做种": {
       "localizations": {
         "de": {
@@ -15339,6 +17561,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "시딩 대기"
+          }
+        }
+      }
+    },
+    "排除（任一出现即跳过）": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausschließen (überspringen, wenn eines vorkommt)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exclude (skip if any appears)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exclure (ignorer si l’un apparaît)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "除外する語（どれかがあればスキップ）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제외(하나라도 있으면 건너뜀)"
+          }
+        }
+      }
+    },
+    "排除（正则）": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausschließen (Regex)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exclude (regex)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exclure (regex)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "除外（正規表現）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제외(정규식)"
           }
         }
       }
@@ -15441,6 +17731,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "원본 오디오 트랙 추출(트랜스코딩 없음)"
+          }
+        }
+      }
+    },
+    "提取码": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zugangscode"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Access code"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code d’accès"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスコード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "추출 코드"
           }
         }
       }
@@ -15751,6 +18075,46 @@
         }
       }
     },
+    "文件不完整：应为 %lld 字节，实际 %lld 字节": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datei unvollständig: %1$lld Byte erwartet, %2$lld erhalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incomplete file: expected %1$lld bytes, got %2$lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichier incomplet : %1$lld octets attendus, %2$lld reçus"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルが不完全です：%1$lld バイトのはずが %2$lld バイト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일이 불완전합니다: %1$lld바이트여야 하는데 %2$lld바이트"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "new",
+            "value": "文件不完整：应为 %1$lld 字节，实际 %2$lld 字节"
+          }
+        }
+      }
+    },
     "文件名模板": {
       "localizations": {
         "de": {
@@ -15849,6 +18213,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "연결 해제 및 로컬 자격 증명 삭제"
+          }
+        }
+      }
+    },
+    "新建规则": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Regel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New rule"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle règle"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新規ルール"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 규칙"
+          }
+        }
+      }
+    },
+    "新规则": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Regel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New rule"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle règle"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいルール"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 규칙"
+          }
+        }
+      }
+    },
+    "方式": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Methode"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Method"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Méthode"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "方式"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "방식"
           }
         }
       }
@@ -16359,6 +18825,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "제어 포트에서 수신할 수 없습니다: %@"
+          }
+        }
+      }
+    },
+    "无法设置管理员密码": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Admin-Passwort konnte nicht gesetzt werden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not set the admin password"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de définir le mot de passe admin"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理者パスワードを設定できません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "관리자 암호를 설정할 수 없습니다"
           }
         }
       }
@@ -17077,6 +19577,74 @@
         }
       }
     },
+    "最大 MB": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Max. MB"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Max MB"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Max Mo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大 MB"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최대 MB"
+          }
+        }
+      }
+    },
+    "最小 MB": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Min. MB"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Min MB"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Min Mo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最小 MB"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최소 MB"
+          }
+        }
+      }
+    },
     "最快最小，适合快速草稿": {
       "localizations": {
         "de": {
@@ -17107,6 +19675,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "가장 빠르고 작음, 빠른 초안용"
+          }
+        }
+      }
+    },
+    "最新条目": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neueste Einträge"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest items"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Derniers éléments"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新の項目"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최신 항목"
           }
         }
       }
@@ -17384,6 +19986,74 @@
         }
       }
     },
+    "服务器上的文件已变化，已从头重新下载": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei hat sich auf dem Server geändert und wurde neu geladen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file changed on the server and was downloaded again from the start"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier a changé sur le serveur et a été retéléchargé depuis le début"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバー上のファイルが変わったため、最初からダウンロードし直しました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버의 파일이 바뀌어 처음부터 다시 받았습니다"
+          }
+        }
+      }
+    },
+    "服务器返回 HTTP %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server meldete HTTP %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server returned HTTP %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur a renvoyé HTTP %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバーが HTTP %lld を返しました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버가 HTTP %lld을 반환했습니다"
+          }
+        }
+      }
+    },
     "未匹配": {
       "localizations": {
         "de": {
@@ -17486,6 +20156,40 @@
         }
       }
     },
+    "未安装 OpenList。请执行：brew install openlist": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenList ist nicht installiert. Ausführen: brew install openlist"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenList is not installed. Run: brew install openlist"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenList n’est pas installé. Exécutez : brew install openlist"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenList が未インストールです。実行：brew install openlist"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenList가 설치되지 않았습니다. 실행: brew install openlist"
+          }
+        }
+      }
+    },
     "未安装 yt-dlp，请执行 brew install yt-dlp": {
       "localizations": {
         "de": {
@@ -17550,6 +20254,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "설치되지 않아 토렌트 기능을 사용할 수 없습니다"
+          }
+        }
+      }
+    },
+    "未安装，只能下载直链和 Dropbox 分享": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht installiert; nur Direktlinks und Dropbox-Freigaben funktionieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not installed; only direct links and Dropbox shares work"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non installé ; seuls les liens directs et partages Dropbox fonctionnent"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未インストール。直リンクと Dropbox 共有のみ使えます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설치되지 않음. 직접 링크와 Dropbox 공유만 가능"
           }
         }
       }
@@ -19872,6 +22610,40 @@
         }
       }
     },
+    "正则表达式无效": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ungültiger regulärer Ausdruck"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid regular expression"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expression régulière non valide"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正規表現が無効です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정규식이 올바르지 않습니다"
+          }
+        }
+      }
+    },
     "正在下载…": {
       "localizations": {
         "de": {
@@ -20140,6 +22912,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "취소 중…"
+          }
+        }
+      }
+    },
+    "正在启动": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starting"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrage"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起動中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시작 중"
           }
         }
       }
@@ -20728,6 +23534,40 @@
         }
       }
     },
+    "每 %lld 分钟": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle %lld Min."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every %lld min"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les %lld min"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 分ごと"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld분마다"
+          }
+        }
+      }
+    },
     "每个任务会建立独立文件夹，并生成包含 SHA-256 与格式来源的 manifest.json。": {
       "localizations": {
         "de": {
@@ -20758,6 +23598,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "작업마다 별도 폴더를 만들고 SHA-256과 형식 출처가 담긴 manifest.json을 생성합니다."
+          }
+        }
+      }
+    },
+    "每个文件 %lld 线程": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Verbindungen pro Datei"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld connections per file"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld connexions par fichier"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルごとに %lld 接続"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일당 연결 %lld개"
+          }
+        }
+      }
+    },
+    "每集一次": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmal pro Folge"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Once per episode"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une fois par épisode"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 話 1 回"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "회차당 한 번"
+          }
+        }
+      }
+    },
+    "每集只下载一次（智能剧集过滤）": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede Folge nur einmal laden (intelligenter Folgenfilter)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download each episode once (smart episode filter)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécharger chaque épisode une fois (filtre intelligent)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "各話を 1 回だけダウンロード（スマートエピソードフィルタ）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "회차마다 한 번만 다운로드(스마트 회차 필터)"
           }
         }
       }
@@ -21272,6 +24214,74 @@
         }
       }
     },
+    "没有规则时只记录条目，不会自动下载。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Regeln werden Einträge nur erfasst, nie automatisch geladen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without rules, items are only recorded, never downloaded automatically."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans règle, les éléments sont seulement enregistrés, jamais téléchargés automatiquement."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ルールがない場合は項目を記録するだけで、自動ダウンロードはしません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "규칙이 없으면 항목만 기록하고 자동으로 받지 않습니다."
+          }
+        }
+      }
+    },
+    "没有识别到网盘分享或文件链接": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Cloud-Freigabe- oder Dateilink erkannt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No cloud share or file link found"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun lien de partage cloud ou de fichier trouvé"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウド共有リンクやファイルリンクが見つかりません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라우드 공유나 파일 링크를 찾지 못했습니다"
+          }
+        }
+      }
+    },
     "流媒体网站登录": {
       "localizations": {
         "de": {
@@ -21302,6 +24312,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "스트리밍 사이트 로그인"
+          }
+        }
+      }
+    },
+    "浏览器发来下载请求": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Browser hat eine Downloadanfrage gesendet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The browser sent a download request"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le navigateur a envoyé une demande de téléchargement"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブラウザからダウンロード要求が届きました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브라우저에서 다운로드 요청을 보냈습니다"
+          }
+        }
+      }
+    },
+    "浏览网盘": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud durchsuchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browse drives"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parcourir le cloud"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウドを参照"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라우드 둘러보기"
           }
         }
       }
@@ -21442,6 +24520,40 @@
         }
       }
     },
+    "添加网盘账号": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud-Konto hinzufügen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a cloud account"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un compte cloud"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウドアカウントを追加"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라우드 계정 추가"
+          }
+        }
+      }
+    },
     "清单": {
       "localizations": {
         "de": {
@@ -21472,6 +24584,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "매니페스트"
+          }
+        }
+      }
+    },
+    "清单写入失败：%@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manifest konnte nicht geschrieben werden: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not write the manifest: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’écrire le manifeste : %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マニフェストを書き込めません：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "매니페스트를 쓸 수 없습니다: %@"
           }
         }
       }
@@ -21574,6 +24720,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "세션 지우기"
+          }
+        }
+      }
+    },
+    "清除已完成": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertige entfernen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear finished"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer les terminés"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了分をクリア"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "완료 항목 지우기"
           }
         }
       }
@@ -22292,6 +25472,40 @@
         }
       }
     },
+    "登录百度、夸克、阿里、115 等网盘和打开它们的分享链接，需要开源的 OpenList（AList 的社区版本，AGPL-3.0）。它作为独立进程只在本机 127.0.0.1 运行，账号信息只保存在本机。文件直链和 Dropbox 分享不需要它。在终端执行：": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für die Anmeldung bei Baidu, Quark, Aliyun, 115 und anderen Diensten und zum Öffnen ihrer Freigabelinks wird das quelloffene OpenList benötigt (Community-Ausgabe von AList, AGPL-3.0). Es läuft als eigener Prozess nur auf 127.0.0.1, Kontodaten bleiben auf diesem Mac. Direktlinks und Dropbox-Freigaben brauchen es nicht. Im Terminal ausführen:"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signing in to Baidu, Quark, Aliyun, 115 and other drives, and opening their share links, needs the open-source OpenList (the community edition of AList, AGPL-3.0). It runs as a separate process on 127.0.0.1 only, and account details stay on this Mac. Direct links and Dropbox shares do not need it. In Terminal, run:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour se connecter à Baidu, Quark, Aliyun, 115 et d’autres services et ouvrir leurs liens de partage, il faut le logiciel libre OpenList (édition communautaire d’AList, AGPL-3.0). Il tourne comme processus séparé sur 127.0.0.1 uniquement et les comptes restent sur ce Mac. Les liens directs et les partages Dropbox n’en ont pas besoin. Dans le Terminal, exécutez :"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baidu、Quark、Aliyun、115 などへのログインと共有リンクを開くには、オープンソースの OpenList（AList のコミュニティ版、AGPL-3.0）が必要です。独立したプロセスとして 127.0.0.1 だけで動作し、アカウント情報はこの Mac にのみ保存されます。直リンクと Dropbox 共有には不要です。ターミナルで実行："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baidu, Quark, Aliyun, 115 등에 로그인하고 공유 링크를 열려면 오픈 소스 OpenList(AList 커뮤니티 버전, AGPL-3.0)가 필요합니다. 별도 프로세스로 127.0.0.1에서만 실행되며 계정 정보는 이 Mac에만 저장됩니다. 직접 링크와 Dropbox 공유에는 필요 없습니다. 터미널에서 실행:"
+          }
+        }
+      }
+    },
     "登录网站后重试": {
       "localizations": {
         "de": {
@@ -22390,6 +25604,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "로그인 페이지를 불러오지 못했습니다. 네트워크를 확인하고 다시 시도하거나 브라우저 로그인을 선택하세요."
+          }
+        }
+      }
+    },
+    "百度、TeraBox 最多 2 线程，夸克、UC、阿里、蓝奏最多 4 线程，避免账号被风控。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baidu und TeraBox nutzen höchstens 2 Verbindungen, Quark, UC, Aliyun und Lanzou höchstens 4, damit Konten nicht gesperrt werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baidu and TeraBox use at most 2 connections; Quark, UC, Aliyun and Lanzou at most 4, so accounts are not flagged."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baidu et TeraBox utilisent au plus 2 connexions ; Quark, UC, Aliyun et Lanzou au plus 4, pour éviter le blocage des comptes."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baidu と TeraBox は最大 2 接続、Quark・UC・Aliyun・Lanzou は最大 4 接続にして、アカウントの制限を避けます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baidu와 TeraBox는 최대 2개, Quark·UC·Aliyun·Lanzou는 최대 4개 연결로 계정 제재를 피합니다."
+          }
+        }
+      }
+    },
+    "百度、夸克、阿里、115、Dropbox… 分享链接与文件直链 · 多线程断点续传 · SHA-256 清单": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baidu, Quark, Aliyun, 115, Dropbox … Freigaben und Direktlinks · fortsetzbar mit mehreren Verbindungen · SHA-256-Manifeste"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baidu, Quark, Aliyun, 115, Dropbox… share links and direct file links · multi-connection resume · SHA-256 manifests"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baidu, Quark, Aliyun, 115, Dropbox… partages et liens directs · reprise multi-connexion · manifestes SHA-256"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baidu、Quark、Aliyun、115、Dropbox… 共有リンクと直リンク · マルチ接続のレジューム · SHA-256 マニフェスト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baidu, Quark, Aliyun, 115, Dropbox… 공유 링크와 직접 링크 · 다중 연결 이어받기 · SHA-256 매니페스트"
+          }
+        }
+      }
+    },
+    "百度网盘": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baidu Netdisk"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baidu Netdisk"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baidu Netdisk"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baidu Netdisk"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baidu Netdisk"
           }
         }
       }
@@ -22526,6 +25842,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "플랫폼이 제공하는 오디오 스트림을 그대로 복사, 손실 없음"
+          }
+        }
+      }
+    },
+    "直链可用 · 网盘引擎未安装": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direktlinks bereit · Cloud-Engine nicht installiert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direct links ready · cloud engine not installed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liens directs prêts · moteur cloud non installé"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直リンク可 · クラウドエンジン未インストール"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "직접 링크 사용 가능 · 클라우드 엔진 미설치"
+          }
+        }
+      }
+    },
+    "直链可用；网盘需要：brew install openlist": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direktlinks bereit; Cloud benötigt: brew install openlist"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direct links ready; drives need: brew install openlist"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liens directs prêts ; le cloud nécessite : brew install openlist"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直リンク可。クラウドには：brew install openlist"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "직접 링크 사용 가능, 클라우드는: brew install openlist"
           }
         }
       }
@@ -22768,6 +26152,46 @@
         }
       }
     },
+    "磁盘空间不足：需要 %@，可用 %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu wenig Speicherplatz: %1$@ benötigt, %2$@ frei"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not enough disk space: needs %1$@, %2$@ available"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espace disque insuffisant : %1$@ requis, %2$@ disponibles"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ディスクの空きが足りません：必要 %1$@、空き %2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "디스크 공간 부족: %1$@ 필요, %2$@ 사용 가능"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "new",
+            "value": "磁盘空间不足：需要 %1$@，可用 %2$@"
+          }
+        }
+      }
+    },
     "私有、未列出或登录可见的视频需要对应账号权限。": {
       "localizations": {
         "de": {
@@ -23006,6 +26430,74 @@
         }
       }
     },
+    "移除": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거"
+          }
+        }
+      }
+    },
+    "移除这个网盘账号？": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Cloud-Konto entfernen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove this cloud account?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer ce compte cloud ?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このクラウドアカウントを削除しますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 클라우드 계정을 제거할까요?"
+          }
+        }
+      }
+    },
     "稍后": {
       "localizations": {
         "de": {
@@ -23070,6 +26562,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "나중에 다시 시도"
+          }
+        }
+      }
+    },
+    "空文件夹": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leerer Ordner"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empty folder"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dossier vide"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空のフォルダ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "빈 폴더"
           }
         }
       }
@@ -23624,36 +27150,70 @@
         }
       }
     },
-    "粘贴视频链接、磁力链接，或把 .torrent / 媒体文件拖到这里": {
+    "粘贴网盘分享（可连同提取码整段粘贴）或文件直链，一行一个": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Video- oder Magnet-Link einfügen oder .torrent-/Mediendatei hierher ziehen"
+            "value": "Cloud-Freigaben (gern samt Code im ganzen Text) oder Dateilinks einfügen, einer pro Zeile"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paste a video link or magnet link, or drop a .torrent / media file here"
+            "value": "Paste cloud shares (the whole share text with its code is fine) or file links, one per line"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collez un lien vidéo ou magnet, ou déposez un fichier .torrent / média ici"
+            "value": "Collez des partages cloud (le texte complet avec son code convient) ou des liens de fichiers, un par ligne"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "動画リンクやマグネットリンクを貼り付けるか、.torrent／メディアファイルをここにドラッグ"
+            "value": "クラウド共有（パスコード付きの文面ごとで可）またはファイルリンクを 1 行に 1 つ貼り付け"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "동영상 링크나 마그넷 링크를 붙여 넣거나 .torrent / 미디어 파일을 여기로 끌어오세요"
+            "value": "클라우드 공유(코드 포함 전체 문구도 가능)나 파일 링크를 한 줄에 하나씩 붙여 넣으세요"
+          }
+        }
+      }
+    },
+    "粘贴视频、网盘分享、文件直链或磁力链接，或把 .torrent / 媒体文件拖到这里": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video-, Cloud-, Datei- oder Magnet-Link einfügen oder .torrent-/Mediendateien hier ablegen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste a video, cloud share, file link or magnet, or drop .torrent / media files here"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collez une vidéo, un partage cloud, un lien de fichier ou un magnet, ou déposez ici des fichiers .torrent / média"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動画・クラウド共有・ファイル・マグネットのリンクを貼り付けるか、.torrent / メディアファイルをここにドロップ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "동영상, 클라우드 공유, 파일 링크, 마그넷을 붙여 넣거나 .torrent / 미디어 파일을 끌어다 놓으세요"
           }
         }
       }
@@ -23930,6 +27490,40 @@
         }
       }
     },
+    "编辑": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bearbeiten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編集"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "편집"
+          }
+        }
+      }
+    },
     "缺少 FFmpeg": {
       "localizations": {
         "de": {
@@ -23960,6 +27554,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "FFmpeg 없음"
+          }
+        }
+      }
+    },
+    "缺少 rss/feed 根元素": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rss/feed-Wurzelelement fehlt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missing rss/feed root element"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Élément racine rss/feed manquant"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rss/feed ルート要素がありません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rss/feed 루트 요소가 없습니다"
           }
         }
       }
@@ -24100,6 +27728,40 @@
         }
       }
     },
+    "缺少管理员凭据": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Admin-Anmeldedaten fehlen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missing admin credentials"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identifiants admin manquants"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理者の資格情報がありません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "관리자 자격 증명이 없습니다"
+          }
+        }
+      }
+    },
     "网易云 · QQ 音乐": {
       "localizations": {
         "de": {
@@ -24232,6 +27894,380 @@
           "stringUnit": {
             "state": "translated",
             "value": "NetEase Cloud Music · QQ 뮤직 · 플랫폼 원본 음질, 태그·커버·가사 자동 기록"
+          }
+        }
+      }
+    },
+    "网盘": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウド"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라우드"
+          }
+        }
+      }
+    },
+    "网盘与直链": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud & Direktlinks"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud & direct links"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud et liens directs"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウドと直リンク"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라우드 및 직접 링크"
+          }
+        }
+      }
+    },
+    "网盘引擎不可用": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud-Engine nicht verfügbar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud engine unavailable"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moteur cloud indisponible"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウドエンジンを利用できません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라우드 엔진을 사용할 수 없음"
+          }
+        }
+      }
+    },
+    "网盘引擎待命": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud-Engine bereit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud engine on standby"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moteur cloud en attente"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウドエンジン待機中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라우드 엔진 대기 중"
+          }
+        }
+      }
+    },
+    "网盘引擎没有启动：%@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Cloud-Engine ist nicht gestartet: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The cloud engine did not start: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le moteur cloud n’a pas démarré : %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウドエンジンが起動しませんでした：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라우드 엔진이 시작되지 않았습니다: %@"
+          }
+        }
+      }
+    },
+    "网盘引擎运行中": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud-Engine läuft"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud engine running"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moteur cloud actif"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウドエンジン動作中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라우드 엔진 실행 중"
+          }
+        }
+      }
+    },
+    "网盘引擎返回了无法读取的内容": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Cloud-Engine lieferte unlesbare Daten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The cloud engine returned unreadable data"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le moteur cloud a renvoyé des données illisibles"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウドエンジンが読み取れない内容を返しました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라우드 엔진이 읽을 수 없는 내용을 반환했습니다"
+          }
+        }
+      }
+    },
+    "网盘引擎返回错误：%@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Cloud-Engine meldete einen Fehler: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The cloud engine returned an error: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le moteur cloud a renvoyé une erreur : %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウドエンジンがエラーを返しました：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라우드 엔진 오류: %@"
+          }
+        }
+      }
+    },
+    "网盘账号": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accounts"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comptes"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウント"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정"
+          }
+        }
+      }
+    },
+    "网盘账号与分享链接": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud-Konten und Freigabelinks"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud accounts and share links"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comptes cloud et liens de partage"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウドアカウントと共有リンク"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라우드 계정 및 공유 링크"
+          }
+        }
+      }
+    },
+    "网盘里没有 %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist nicht in der Cloud"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is not in the drive"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est introuvable dans le cloud"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウドに %@ がありません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라우드에 %@가 없습니다"
           }
         }
       }
@@ -24440,6 +28476,74 @@
         }
       }
     },
+    "自动下载规则": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regeln für automatischen Download"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-download rules"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Règles de téléchargement automatique"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動ダウンロードルール"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동 다운로드 규칙"
+          }
+        }
+      }
+    },
+    "自动抓取：复制链接后提示添加": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch erfassen: beim Kopieren von Links Hinzufügen anbieten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-capture: offer to add links when copied"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capture auto : proposer d’ajouter les liens copiés"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動キャプチャ：リンクをコピーしたら追加を提案"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동 수집: 링크를 복사하면 추가 제안"
+          }
+        }
+      }
+    },
     "自动识别": {
       "localizations": {
         "de": {
@@ -24606,6 +28710,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "메타데이터 가져오기"
+          }
+        }
+      }
+    },
+    "蓝奏云": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lanzou Cloud"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lanzou Cloud"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lanzou Cloud"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lanzou クラウド"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lanzou 클라우드"
           }
         }
       }
@@ -24883,6 +29021,74 @@
         }
       }
     },
+    "订阅": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feeds"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feeds"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flux"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購読"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구독"
+          }
+        }
+      }
+    },
+    "订阅 PT/BT 站或字幕组提供的 RSS，按规则自动把新发布的种子交给 Torrent 引擎。首次订阅只记录现有条目，不会一次下载全部旧内容。请只订阅你有权下载和分享的内容。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abonniere RSS von Trackern oder Release-Gruppen und übergib neue Torrents per Regel an die Torrent-Engine. Der erste Abruf erfasst nur vorhandene Einträge und lädt keinen Rückstand. Abonniere nur Inhalte, die du laden und teilen darfst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subscribe to RSS from trackers or release groups and send new torrents to the Torrent engine by rule. The first fetch only records existing items and never downloads the whole backlog. Only subscribe to content you have the right to download and share."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abonnez-vous aux flux RSS de trackers ou de groupes et envoyez les nouveaux torrents au moteur Torrent selon vos règles. La première lecture enregistre seulement les éléments existants, sans télécharger l’historique. N’abonnez-vous qu’à des contenus que vous avez le droit de télécharger et partager."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トラッカーや字幕グループの RSS を購読し、ルールに従って新しいトレントを Torrent エンジンに渡します。初回の取得は既存の項目を記録するだけで、過去分をまとめてダウンロードしません。ダウンロードと共有の権利があるコンテンツだけを購読してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "트래커나 자막팀의 RSS를 구독하고 규칙에 따라 새 토렌트를 Torrent 엔진에 넘깁니다. 처음 가져올 때는 기존 항목만 기록하고 이전 항목을 한꺼번에 받지 않습니다. 받고 공유할 권리가 있는 콘텐츠만 구독하세요."
+          }
+        }
+      }
+    },
     "让 Claude Code、Hermes 等 agent 查询、加入、暂停任务，运行工具箱，发送到达芬奇；不提供任何删除操作": {
       "localizations": {
         "de": {
@@ -24947,6 +29153,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "설정"
+          }
+        }
+      }
+    },
+    "识别网盘分享、文件直链、磁力链接和受支持的视频网站。只在本机读取剪贴板；密码管理器复制的内容会被忽略。浏览器扩展发来的链接总是先询问。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erkennt Cloud-Freigaben, Direktlinks, Magnets und unterstützte Videoseiten. Die Zwischenablage wird nur auf diesem Mac gelesen; von Passwortmanagern Kopiertes wird ignoriert. Links von der Browsererweiterung fragen immer zuerst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recognises cloud shares, direct file links, magnets and supported video sites. The clipboard is read on this Mac only; content copied by password managers is ignored. Links from the browser extension always ask first."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconnaît les partages cloud, liens directs, magnets et sites vidéo pris en charge. Le presse-papiers n’est lu que sur ce Mac ; le contenu copié par les gestionnaires de mots de passe est ignoré. Les liens de l’extension demandent toujours confirmation."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウド共有、ファイルの直リンク、マグネット、対応動画サイトを認識します。クリップボードはこの Mac 上でのみ読み取り、パスワードマネージャがコピーした内容は無視します。ブラウザ拡張から届いたリンクは常に先に確認します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라우드 공유, 직접 파일 링크, 마그넷, 지원 동영상 사이트를 인식합니다. 클립보드는 이 Mac에서만 읽으며 암호 관리자가 복사한 내용은 무시합니다. 브라우저 확장에서 온 링크는 항상 먼저 묻습니다."
           }
         }
       }
@@ -25869,6 +30109,40 @@
         }
       }
     },
+    "账号凭据（Cookie、Refresh Token 等）由你从网盘官网或官方授权页取得，只写入本机 OpenList 的数据库，Sooogood 不上传也不记录到日志。下载速度受网盘会员等级限制，Sooogood 不绕过任何网盘的限速或付费机制。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zugangsdaten (Cookies, Refresh-Tokens …) holst du dir von der offiziellen Website oder Autorisierungsseite des Dienstes. Sie werden nur in die lokale OpenList-Datenbank geschrieben; Sooogood lädt sie nie hoch und protokolliert sie nicht. Die Geschwindigkeit hängt von deiner Mitgliedschaft ab; Sooogood umgeht keine Drosselung oder Bezahlstufe."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You get account credentials (cookies, refresh tokens…) from the drive’s own website or authorisation page. They are written only to the local OpenList database; Sooogood never uploads or logs them. Download speed follows your membership level; Sooogood does not bypass any drive’s speed limits or paid tiers."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous obtenez les identifiants (cookies, refresh tokens…) sur le site ou la page d’autorisation officielle du service. Ils sont écrits uniquement dans la base OpenList locale ; Sooogood ne les envoie ni ne les journalise. La vitesse dépend de votre abonnement ; Sooogood ne contourne aucune limite ni offre payante."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントの資格情報（Cookie、Refresh Token など）はクラウドの公式サイトや公式認証ページから取得してください。ローカルの OpenList データベースにのみ書き込まれ、Sooogood はアップロードもログ記録もしません。速度は会員プランに従い、Sooogood はどのクラウドの速度制限や有料プランも回避しません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 자격 증명(Cookie, Refresh Token 등)은 클라우드 공식 사이트나 공식 인증 페이지에서 받으세요. 로컬 OpenList 데이터베이스에만 기록되며 Sooogood는 업로드하거나 로그에 남기지 않습니다. 속도는 멤버십 등급을 따르며 Sooogood는 어떤 클라우드의 속도 제한이나 유료 정책도 우회하지 않습니다."
+          }
+        }
+      }
+    },
     "账号连接、隐私与本机工具": {
       "localizations": {
         "de": {
@@ -26493,6 +30767,40 @@
         }
       }
     },
+    "迅雷云盘": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thunder Cloud"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thunder Cloud"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thunder Cloud"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thunder クラウド"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thunder 클라우드"
+          }
+        }
+      }
+    },
     "返回首页": {
       "localizations": {
         "de": {
@@ -26795,6 +31103,142 @@
           "stringUnit": {
             "state": "translated",
             "value": "아직 소재 기록이 없습니다"
+          }
+        }
+      }
+    },
+    "还没有网盘。到「网盘账号」添加，或粘贴一个分享链接。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Cloud. Füge unter „Konten“ eine hinzu oder füge einen Freigabelink ein."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No drives yet. Add one under Accounts, or paste a share link."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun cloud pour l’instant. Ajoutez-en un dans Comptes ou collez un lien de partage."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだクラウドがありません。「アカウント」で追加するか、共有リンクを貼り付けてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 클라우드가 없습니다. 계정에서 추가하거나 공유 링크를 붙여 넣으세요."
+          }
+        }
+      }
+    },
+    "还没有网盘或直链任务": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Cloud- oder Direktlink-Downloads"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No cloud or direct-link downloads yet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun téléchargement cloud ou direct pour l’instant"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウドや直リンクのダウンロードはまだありません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 클라우드나 직접 링크 다운로드가 없습니다"
+          }
+        }
+      }
+    },
+    "还没有网盘账号": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Cloud-Konten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No cloud accounts yet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun compte cloud pour l’instant"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウドアカウントはまだありません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 클라우드 계정이 없습니다"
+          }
+        }
+      }
+    },
+    "还需要填写：%@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch erforderlich: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still needed: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore requis : %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ必要：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 필요: %@"
           }
         }
       }
@@ -27343,6 +31787,40 @@
         }
       }
     },
+    "连接多次中断": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Verbindung brach wiederholt ab"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The connection dropped repeatedly"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La connexion a été interrompue à plusieurs reprises"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続が何度も切れました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결이 여러 번 끊어졌습니다"
+          }
+        }
+      }
+    },
     "退出应用后继续做种（下次启动时自动接管）": {
       "localizations": {
         "de": {
@@ -27373,6 +31851,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "앱 종료 후에도 시딩 계속(다음 실행 시 자동 인수)"
+          }
+        }
+      }
+    },
+    "适用订阅（不选 = 全部）": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feeds (keiner gewählt = alle)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feeds (none selected = all)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flux (aucun = tous)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "対象の購読（未選択 = すべて）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "적용할 구독(선택 안 함 = 전체)"
           }
         }
       }
@@ -27543,6 +32055,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "whisper.cpp의 ggml-*.bin 모델 파일 선택(링크로 사용하며 복사하지 않음)"
+          }
+        }
+      }
+    },
+    "选择…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택…"
+          }
+        }
+      }
+    },
+    "选择一个订阅": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle einen Feed"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a feed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez un flux"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購読を選んでください"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구독을 고르세요"
           }
         }
       }
@@ -28261,6 +32841,74 @@
         }
       }
     },
+    "阿里云盘": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aliyun Drive"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aliyun Drive"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aliyun Drive"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aliyun ドライブ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aliyun 드라이브"
+          }
+        }
+      }
+    },
+    "限速 KB/s": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limit KB/s"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limit KB/s"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limite Ko/s"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "速度制限 KB/s"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "속도 제한 KB/s"
+          }
+        }
+      }
+    },
     "隐私政策": {
       "localizations": {
         "de": {
@@ -28291,6 +32939,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "개인정보 처리방침"
+          }
+        }
+      }
+    },
+    "需要 http(s) 链接": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "http(s)-Link erforderlich"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needs an http(s) link"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lien http(s) requis"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "http(s) リンクが必要です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "http(s) 링크가 필요합니다"
           }
         }
       }
@@ -28393,6 +33075,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "다운로드 엔진 설치 필요"
+          }
+        }
+      }
+    },
+    "需要安装网盘引擎 OpenList": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Cloud-Engine OpenList wird benötigt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The cloud engine OpenList is needed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le moteur cloud OpenList est nécessaire"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウドエンジン OpenList が必要です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라우드 엔진 OpenList가 필요합니다"
           }
         }
       }
@@ -29176,6 +33892,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "고화질, 애니메이션, 계정 전용 콘텐츠는 로그인이 필요할 수 있습니다."
+          }
+        }
+      }
+    },
+    "默认": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par défaut"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "既定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기본값"
           }
         }
       }

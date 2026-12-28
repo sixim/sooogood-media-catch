@@ -1,0 +1,554 @@
+import Foundation
+import MediaFetchCore
+
+#if !MEDIAFETCH_STORE_PROFILE
+public struct HTTPDownloadRequest: Sendable, Equatable {
+    public var url: URL
+    /// Sent with every request (User-Agent, Referer, Cookie…). Never persisted.
+    public var headers: [String: String]
+    public var destinationDirectory: URL
+    /// Used when the server names no file.
+    public var suggestedName: String?
+    public var connections: Int
+    /// 0 = unlimited.
+    public var maxBytesPerSecond: Int64
+
+    public init(url: URL, headers: [String: String] = [:], destinationDirectory: URL, suggestedName: String? = nil,
+                connections: Int = 8, maxBytesPerSecond: Int64 = 0) {
+        self.url = url
+        self.headers = headers
+        self.destinationDirectory = destinationDirectory
+        self.suggestedName = suggestedName
+        self.connections = max(1, min(connections, 32))
+        self.maxBytesPerSecond = max(0, maxBytesPerSecond)
+    }
+}
+
+public struct HTTPDownloadProgress: Sendable, Equatable {
+    public var received: Int64
+    public var total: Int64?
+    public var bytesPerSecond: Double
+    public var connections: Int
+
+    public var fraction: Double { total.map { $0 > 0 ? min(1, Double(received) / Double($0)) : 0 } ?? 0 }
+    public var etaSeconds: Double? {
+        guard let total, bytesPerSecond > 1 else { return nil }
+        return Double(max(0, total - received)) / bytesPerSecond
+    }
+}
+
+public enum HTTPDownloadError: LocalizedError, Equatable {
+    case httpStatus(Int)
+    /// The signed link expired (403/410); the caller can fetch a fresh one.
+    case linkExpired
+    case changedOnServer
+    case notEnoughSpace(needed: Int64, available: Int64)
+    case incomplete(expected: Int64, actual: Int64)
+    case cancelled
+    case paused
+    case transport(String)
+
+    public var errorDescription: String? {
+        switch self {
+        case .httpStatus(let code): return String(localized: "服务器返回 HTTP \(code)")
+        case .linkExpired: return String(localized: "下载链接已过期，需要重新获取")
+        case .changedOnServer: return String(localized: "服务器上的文件已变化，已从头重新下载")
+        case .notEnoughSpace(let needed, let available):
+            return String(localized: "磁盘空间不足：需要 \(ByteCountFormatter.string(fromByteCount: needed, countStyle: .file))，可用 \(ByteCountFormatter.string(fromByteCount: available, countStyle: .file))")
+        case .incomplete(let expected, let actual):
+            return String(localized: "文件不完整：应为 \(expected) 字节，实际 \(actual) 字节")
+        case .cancelled: return String(localized: "已取消")
+        case .paused: return String(localized: "已暂停")
+        case .transport(let message): return message
+        }
+    }
+}
+
+/// What a resumed download needs to continue where it stopped. Stored next to
+/// the partial file; holds no headers or cookies.
+struct SegmentedDownloadState: Codable, Equatable {
+    struct Segment: Codable, Equatable {
+        var start: Int64
+        var end: Int64
+        var received: Int64
+        var isDone: Bool { start + received > end }
+        var nextByte: Int64 { start + received }
+    }
+
+    var sourceURL: String
+    var fileName: String
+    var total: Int64?
+    var acceptsRanges: Bool
+    var validator: String?
+    var segments: [Segment]
+
+    static func plan(total: Int64, connections: Int, minimumSegment: Int64 = 1 << 20) -> [Segment] {
+        let count = Int(max(1, min(Int64(connections), total / minimumSegment)))
+        let size = total / Int64(count)
+        return (0..<count).map { index in
+            let start = Int64(index) * size
+            let end = index == count - 1 ? total - 1 : start + size - 1
+            return Segment(start: start, end: end, received: 0)
+        }
+    }
+}
+
+/// Multi-connection HTTP download with resume, retries, link refresh and an
+/// optional speed limit. Writes `<name>.sooogood-part` and renames it only
+/// when every byte arrived; never overwrites an existing file.
+public final class SegmentedDownload: @unchecked Sendable {
+    public typealias LinkRefresher = @Sendable () async throws -> (url: URL, headers: [String: String])
+
+    public static let partExtension = "sooogood-part"
+    static let maxAttemptsPerSegment = 6
+
+    private var request: HTTPDownloadRequest
+    private let configuration: URLSessionConfiguration
+    private let refreshLink: LinkRefresher?
+    private let lock = NSLock()
+    private var state: SegmentedDownloadState?
+    private var session: URLSession?
+    private var stopReason: HTTPDownloadError?
+    private var work: Task<URL, Error>?
+    private var limiter: RateLimiter?
+    /// Retry pacing; tests shorten it.
+    var backoffUnit: TimeInterval = 1
+
+    public init(request: HTTPDownloadRequest, configuration: URLSessionConfiguration = .default,
+                refreshLink: LinkRefresher? = nil) {
+        self.request = request
+        self.configuration = configuration
+        self.refreshLink = refreshLink
+    }
+
+    /// Stops and keeps the partial file for a later `start()`.
+    public func pause() { stop(.paused) }
+    /// Stops; the partial file stays so nothing downloaded is thrown away.
+    public func cancel() { stop(.cancelled) }
+
+    private func stop(_ reason: HTTPDownloadError) {
+        let (session, work): (URLSession?, Task<URL, Error>?) = lock.withLock {
+            stopReason = reason
+            return (self.session, self.work)
+        }
+        // Cancel the tasks but keep the session valid: a segment loop that is
+        // between attempts must not create a task on an invalidated session.
+        // Cancelling the work also wakes segments that wait before a retry.
+        work?.cancel()
+        session?.getAllTasks { tasks in tasks.forEach { $0.cancel() } }
+    }
+
+    private var stopped: HTTPDownloadError? { lock.withLock { stopReason } }
+
+    // MARK: Run
+
+    /// Downloads and returns the final file. Throws `.paused`/`.cancelled` when stopped.
+    public func start(progress: @escaping @Sendable (HTTPDownloadProgress) -> Void = { _ in }) async throws -> URL {
+        lock.withLock { stopReason = nil }
+        limiter = request.maxBytesPerSecond > 0 ? RateLimiter(bytesPerSecond: request.maxBytesPerSecond) : nil
+        let queue = OperationQueue()
+        queue.maxConcurrentOperationCount = 1
+        let session = URLSession(configuration: configuration, delegate: nil, delegateQueue: queue)
+        lock.withLock { self.session = session }
+        defer { session.finishTasksAndInvalidate() }
+
+        let work = Task { () throws -> URL in
+            var restartedAfterChange = false
+            while true {
+                do {
+                    return try await self.run(session: session, progress: progress)
+                } catch HTTPDownloadError.changedOnServer where !restartedAfterChange {
+                    restartedAfterChange = true
+                    self.discardPartial()
+                }
+            }
+        }
+        lock.withLock { self.work = work }
+        if stopped != nil { work.cancel() }
+        do {
+            return try await work.value
+        } catch {
+            if let stopped { throw stopped }
+            if error is CancellationError { throw HTTPDownloadError.cancelled }
+            throw error
+        }
+    }
+
+    private func run(session: URLSession, progress: @escaping @Sendable (HTTPDownloadProgress) -> Void) async throws -> URL {
+        try FileManager.default.createDirectory(at: request.destinationDirectory, withIntermediateDirectories: true)
+        var state = try await prepareState(session: session)
+        let partURL = partFile(for: state.fileName)
+        if !FileManager.default.fileExists(atPath: partURL.path) {
+            for index in state.segments.indices { state.segments[index].received = 0 }
+            FileManager.default.createFile(atPath: partURL.path, contents: nil)
+        }
+        if let total = state.total {
+            let remaining = total - state.segments.reduce(0) { $0 + $1.received }
+            if let available = Self.availableBytes(at: request.destinationDirectory), available < remaining + (64 << 20) {
+                throw HTTPDownloadError.notEnoughSpace(needed: remaining, available: available)
+            }
+        }
+        lock.withLock { self.state = state }
+        try saveState()
+
+        let meter = ThroughputMeter()
+        let reporter = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                guard let self, let snapshot = self.lock.withLock({ self.state }) else { continue }
+                let received = snapshot.segments.reduce(0) { $0 + $1.received }
+                let active = snapshot.segments.filter { !$0.isDone }.count
+                progress(HTTPDownloadProgress(received: received, total: snapshot.total,
+                                              bytesPerSecond: meter.record(received), connections: max(1, active)))
+                try? self.saveState()
+            }
+        }
+        defer {
+            reporter.cancel()
+            // Paused, failed or finished: the bytes that arrived are on record.
+            try? saveState()
+        }
+
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            for index in state.segments.indices where !state.segments[index].isDone || state.total == nil {
+                group.addTask { try await self.runSegment(index, session: session, partURL: partURL) }
+            }
+            try await group.waitForAll()
+        }
+        if let stopped { throw stopped }
+
+        guard let finished = lock.withLock({ self.state }) else { throw HTTPDownloadError.cancelled }
+        let size = (try? partURL.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
+        if let total = finished.total, size != total { throw HTTPDownloadError.incomplete(expected: total, actual: size) }
+        let final = Self.availableName(finished.fileName, in: request.destinationDirectory)
+        try FileManager.default.moveItem(at: partURL, to: final)
+        try? FileManager.default.removeItem(at: stateFile(for: finished.fileName))
+        let received = finished.total ?? size
+        progress(HTTPDownloadProgress(received: received, total: received, bytesPerSecond: 0, connections: 0))
+        return final
+    }
+
+    // MARK: Probe & resume
+
+    private func prepareState(session: URLSession) async throws -> SegmentedDownloadState {
+        let probe = try await probe(session: session)
+        let fileName = Self.sanitized(probe.fileName ?? request.suggestedName ?? request.url.lastPathComponent)
+        if let saved = loadState(for: fileName), saved.sourceURL == request.url.absoluteString || saved.fileName == fileName,
+           saved.total == probe.total, saved.acceptsRanges, probe.acceptsRanges,
+           saved.validator == nil || probe.validator == nil || saved.validator == probe.validator {
+            return saved
+        }
+        discardPartial(named: fileName)
+        let segments: [SegmentedDownloadState.Segment]
+        if let total = probe.total, probe.acceptsRanges, total > 0 {
+            segments = SegmentedDownloadState.plan(total: total, connections: request.connections)
+        } else {
+            // One stream; with a known length it is done when every byte arrived.
+            segments = [.init(start: 0, end: (probe.total ?? Int64.max) - 1, received: 0)]
+        }
+        return SegmentedDownloadState(sourceURL: request.url.absoluteString, fileName: fileName, total: probe.total,
+                                      acceptsRanges: probe.acceptsRanges && probe.total != nil, validator: probe.validator,
+                                      segments: segments)
+    }
+
+    struct Probe { var total: Int64?; var acceptsRanges: Bool; var validator: String?; var fileName: String? }
+
+    private func probe(session: URLSession) async throws -> Probe {
+        for attempt in 0..<3 {
+            var urlRequest = makeRequest()
+            urlRequest.setValue("bytes=0-0", forHTTPHeaderField: "Range")
+            do {
+                let (bytes, response) = try await session.bytes(for: urlRequest)
+                bytes.task.cancel()
+                guard let http = response as? HTTPURLResponse else { throw HTTPDownloadError.transport(String(localized: "不是 HTTP 响应")) }
+                switch http.statusCode {
+                case 206:
+                    let total = (http.value(forHTTPHeaderField: "Content-Range")?.split(separator: "/").last).flatMap { Int64($0) }
+                    return Probe(total: total, acceptsRanges: total != nil, validator: Self.validator(http), fileName: Self.fileName(from: http))
+                case 200:
+                    let length = http.expectedContentLength
+                    return Probe(total: length > 0 ? length : nil, acceptsRanges: false, validator: Self.validator(http), fileName: Self.fileName(from: http))
+                case 403, 410:
+                    try await refresh()
+                case 429, 500...599:
+                    try await Task.sleep(nanoseconds: UInt64(backoffUnit * Double(1 << attempt) * 1_000_000_000))
+                default:
+                    throw HTTPDownloadError.httpStatus(http.statusCode)
+                }
+            } catch let error as HTTPDownloadError {
+                throw error
+            } catch {
+                if let stopped { throw stopped }
+                if attempt == 2 { throw HTTPDownloadError.transport(error.localizedDescription) }
+                try await Task.sleep(nanoseconds: UInt64(backoffUnit * Double(1 << attempt) * 1_000_000_000))
+            }
+        }
+        throw HTTPDownloadError.linkExpired
+    }
+
+    private func refresh() async throws {
+        guard let refreshLink else { throw HTTPDownloadError.linkExpired }
+        let fresh = try await refreshLink()
+        lock.withLock {
+            request.url = fresh.url
+            request.headers.merge(fresh.headers) { $1 }
+        }
+    }
+
+    // MARK: Segments
+
+    private func runSegment(_ index: Int, session: URLSession, partURL: URL) async throws {
+        var failures = 0
+        while true {
+            if let stopped { throw stopped }
+            guard let snapshot = lock.withLock({ self.state }) else { return }
+            let segment = snapshot.segments[index]
+            if Task.isCancelled { throw HTTPDownloadError.cancelled }
+            if snapshot.total != nil && segment.isDone { return }
+            var urlRequest = makeRequest()
+            if snapshot.acceptsRanges {
+                urlRequest.setValue("bytes=\(segment.nextByte)-\(segment.end)", forHTTPHeaderField: "Range")
+                if let validator = snapshot.validator { urlRequest.setValue(validator, forHTTPHeaderField: "If-Range") }
+            } else {
+                lock.withLock { self.state?.segments[index].received = 0 }
+            }
+            let writer = try SegmentWriter(file: partURL, offset: snapshot.acceptsRanges ? segment.nextByte : 0,
+                                           truncate: !snapshot.acceptsRanges, limiter: limiter) { [weak self] count in
+                self?.lock.withLock { self?.state?.segments[index].received += count }
+            }
+            let outcome = await writer.run(urlRequest, session: session, expectRange: snapshot.acceptsRanges)
+            switch outcome {
+            case .finished:
+                if snapshot.total == nil {
+                    // Unknown length: the stream's end is the file's end.
+                    lock.withLock {
+                        if let received = self.state?.segments[index].received { self.state?.total = received }
+                    }
+                }
+                if let current = lock.withLock({ self.state?.segments[index] }), snapshot.total == nil || current.isDone { return }
+                failures += 1 // connection closed early: continue from where it stopped
+            case .status(let code) where code == 200 && snapshot.acceptsRanges:
+                // If-Range failed: the file changed, so the bytes we have are stale.
+                throw HTTPDownloadError.changedOnServer
+            case .status(let code) where code == 403 || code == 410:
+                try await refresh()
+                failures += 1
+            case .status(let code) where code == 416:
+                return
+            case .status(let code) where code == 429 || (500...599).contains(code):
+                failures += 1
+            case .status(let code):
+                throw HTTPDownloadError.httpStatus(code)
+            case .failed(let message):
+                if let stopped { throw stopped }
+                failures += 1
+                if failures >= Self.maxAttemptsPerSegment { throw HTTPDownloadError.transport(message) }
+            }
+            if failures >= Self.maxAttemptsPerSegment { throw HTTPDownloadError.transport(String(localized: "连接多次中断")) }
+            if failures > 0 {
+                try await Task.sleep(nanoseconds: UInt64(backoffUnit * min(30, Double(1 << min(failures, 5))) * 1_000_000_000))
+            }
+        }
+    }
+
+    private func makeRequest() -> URLRequest {
+        let (url, headers) = lock.withLock { (request.url, request.headers) }
+        var urlRequest = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 60)
+        for (name, value) in headers { urlRequest.setValue(value, forHTTPHeaderField: name) }
+        if headers.keys.first(where: { $0.lowercased() == "user-agent" }) == nil {
+            urlRequest.setValue("Sooogood-Media-Catch/\(MediaFetchRelease.version)", forHTTPHeaderField: "User-Agent")
+        }
+        urlRequest.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
+        return urlRequest
+    }
+
+    // MARK: Files
+
+    private func partFile(for name: String) -> URL {
+        request.destinationDirectory.appendingPathComponent(name + "." + Self.partExtension)
+    }
+
+    private func stateFile(for name: String) -> URL {
+        request.destinationDirectory.appendingPathComponent(name + "." + Self.partExtension + ".json")
+    }
+
+    private func loadState(for name: String) -> SegmentedDownloadState? {
+        guard FileManager.default.fileExists(atPath: partFile(for: name).path),
+              let data = try? Data(contentsOf: stateFile(for: name)) else { return nil }
+        return try? JSONDecoder().decode(SegmentedDownloadState.self, from: data)
+    }
+
+    private func saveState() throws {
+        guard let state = lock.withLock({ self.state }) else { return }
+        try JSONEncoder().encode(state).write(to: stateFile(for: state.fileName), options: .atomic)
+    }
+
+    private func discardPartial(named name: String? = nil) {
+        guard let name = name ?? lock.withLock({ self.state?.fileName }) else { return }
+        try? FileManager.default.removeItem(at: partFile(for: name))
+        try? FileManager.default.removeItem(at: stateFile(for: name))
+        lock.withLock { self.state = nil }
+    }
+
+    static func availableBytes(at url: URL) -> Int64? {
+        (try? url.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage
+    }
+
+    static func validator(_ response: HTTPURLResponse) -> String? {
+        if let etag = response.value(forHTTPHeaderField: "ETag"), !etag.hasPrefix("W/") { return etag }
+        return response.value(forHTTPHeaderField: "Last-Modified")
+    }
+
+    /// `Content-Disposition` (RFC 6266, including `filename*=UTF-8''…`), then the final URL's last path component.
+    static func fileName(from response: HTTPURLResponse) -> String? {
+        if let disposition = response.value(forHTTPHeaderField: "Content-Disposition") {
+            for part in disposition.split(separator: ";").map({ $0.trimmingCharacters(in: .whitespaces) }) {
+                if part.lowercased().hasPrefix("filename*=") {
+                    let value = part.dropFirst("filename*=".count)
+                    let encoded = value.components(separatedBy: "''").last ?? String(value)
+                    if let decoded = encoded.trimmingCharacters(in: CharacterSet(charactersIn: "\"")).removingPercentEncoding, !decoded.isEmpty {
+                        return decoded
+                    }
+                }
+            }
+            for part in disposition.split(separator: ";").map({ $0.trimmingCharacters(in: .whitespaces) }) where part.lowercased().hasPrefix("filename=") {
+                let raw = part.dropFirst("filename=".count).trimmingCharacters(in: CharacterSet(charactersIn: "\""))
+                // Servers often send UTF-8 bytes in a Latin-1 header value.
+                if let bytes = raw.data(using: .isoLatin1), let utf8 = String(data: bytes, encoding: .utf8), !utf8.isEmpty { return utf8 }
+                if !raw.isEmpty { return raw }
+            }
+        }
+        guard let last = response.url?.lastPathComponent, !last.isEmpty, last != "/" else { return nil }
+        return last.removingPercentEncoding ?? last
+    }
+
+    static func sanitized(_ name: String) -> String {
+        let cleaned = name.replacingOccurrences(of: "/", with: "／").replacingOccurrences(of: ":", with: "：")
+            .trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ".")))
+        let limited = String(cleaned.prefix(200))
+        return limited.isEmpty ? "download" : limited
+    }
+
+    static func availableName(_ name: String, in directory: URL) -> URL {
+        var candidate = directory.appendingPathComponent(name)
+        let base = (name as NSString).deletingPathExtension
+        let ext = (name as NSString).pathExtension
+        var suffix = 2
+        while FileManager.default.fileExists(atPath: candidate.path) {
+            candidate = directory.appendingPathComponent(ext.isEmpty ? "\(base) \(suffix)" : "\(base) \(suffix).\(ext)")
+            suffix += 1
+        }
+        return candidate
+    }
+}
+
+// MARK: - Plumbing
+
+/// Streams one HTTP response body into the part file at `offset`.
+final class SegmentWriter: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+    enum Outcome: Equatable { case finished, status(Int), failed(String) }
+
+    private let handle: FileHandle
+    private let onBytes: (Int64) -> Void
+    private let limiter: RateLimiter?
+    private var continuation: CheckedContinuation<Outcome, Never>?
+    private var expectRange = false
+    private var outcome: Outcome?
+    private var writeError: String?
+
+    init(file: URL, offset: Int64, truncate: Bool, limiter: RateLimiter?, onBytes: @escaping (Int64) -> Void) throws {
+        handle = try FileHandle(forWritingTo: file)
+        if truncate { try handle.truncate(atOffset: 0) }
+        try handle.seek(toOffset: UInt64(offset))
+        self.onBytes = onBytes
+        self.limiter = limiter
+    }
+
+    deinit { try? handle.close() }
+
+    func run(_ request: URLRequest, session: URLSession, expectRange: Bool) async -> Outcome {
+        self.expectRange = expectRange
+        return await withCheckedContinuation { continuation in
+            self.continuation = continuation
+            let task = session.dataTask(with: request)
+            task.delegate = self
+            task.resume()
+        }
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
+                    completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
+        let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+        let ok = expectRange ? code == 206 : (code == 200 || code == 206)
+        if ok {
+            completionHandler(.allow)
+        } else {
+            outcome = .status(code)
+            completionHandler(.cancel)
+        }
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+        limiter?.consume(Int64(data.count))
+        do {
+            try handle.write(contentsOf: data)
+            onBytes(Int64(data.count))
+        } catch {
+            writeError = error.localizedDescription
+            dataTask.cancel()
+        }
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        try? handle.synchronize()
+        let result: Outcome
+        if let outcome { result = outcome }
+        else if let writeError { result = .failed(writeError) }
+        else if let error { result = .failed(error.localizedDescription) }
+        else { result = .finished }
+        continuation?.resume(returning: result)
+        continuation = nil
+    }
+}
+
+/// Token bucket shared by the connections of one download. Blocks the
+/// session's own delegate queue, which back-pressures the sockets.
+final class RateLimiter: @unchecked Sendable {
+    private let rate: Double
+    private let lock = NSLock()
+    private var available: Double
+    private var last = Date()
+
+    init(bytesPerSecond: Int64) {
+        rate = Double(bytesPerSecond)
+        available = Double(bytesPerSecond)
+    }
+
+    func consume(_ bytes: Int64) {
+        let wait: TimeInterval = lock.withLock {
+            let now = Date()
+            available = min(rate, available + now.timeIntervalSince(last) * rate)
+            last = now
+            available -= Double(bytes)
+            return available < 0 ? -available / rate : 0
+        }
+        if wait > 0 { Thread.sleep(forTimeInterval: wait) }
+    }
+}
+
+/// Bytes per second over the last few seconds.
+final class ThroughputMeter: @unchecked Sendable {
+    private var samples: [(Date, Int64)] = []
+    private let lock = NSLock()
+
+    func record(_ received: Int64) -> Double {
+        lock.withLock {
+            let now = Date()
+            samples.append((now, received))
+            samples.removeAll { now.timeIntervalSince($0.0) > 4 }
+            guard let first = samples.first, now.timeIntervalSince(first.0) > 0.2 else { return 0 }
+            return Double(received - first.1) / now.timeIntervalSince(first.0)
+        }
+    }
+}
+#endif

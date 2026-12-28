@@ -22,7 +22,7 @@ public struct ControlTool: Sendable, Equatable {
 
     static let string: JSONValue = ["type": "string"]
     static let stringArray: JSONValue = ["type": "array", "items": ["type": "string"], "minItems": 1]
-    static let taskID: JSONValue = ["type": "string", "description": "Task id from list_tasks (video UUID, torrent info hash, or tool job UUID)"]
+    static let taskID: JSONValue = ["type": "string", "description": "Task id from list_tasks (video UUID, torrent info hash, tool job UUID, or cloud download UUID)"]
 
     public static let all: [ControlTool] = [
         .init(name: "app_status",
@@ -68,7 +68,7 @@ public struct ControlTool: Sendable, Equatable {
         .init(name: "list_tasks",
               description: "List video downloads, torrents and toolbox jobs with status and progress.",
               inputSchema: schema([
-                "kind": ["type": "string", "enum": ["video", "torrent", "tools", "all"]],
+                "kind": ["type": "string", "enum": ["video", "torrent", "tools", "cloud", "all"]],
                 "limit": ["type": "integer", "minimum": 1, "maximum": 200]
               ])),
         .init(name: "list_torrents", description: "List torrents with progress, speed, share ratio and whether their manifest is written.",
@@ -104,7 +104,30 @@ public struct ControlTool: Sendable, Equatable {
               inputSchema: schema(["path": ["type": "string", "description": "Media file path or transcript .txt path"]], required: ["path"])),
         .init(name: "send_to_resolve",
               description: "Import a finished package into the current DaVinci Resolve project (bin Sooogood/<package>), with provenance metadata and linked proxies.",
-              inputSchema: schema(["id": taskID, "path": ["type": "string", "description": "Package folder, if no task id"]]))
+              inputSchema: schema(["id": taskID, "path": ["type": "string", "description": "Package folder, if no task id"]])),
+        .init(name: "add_download",
+              description: "Download a plain file URL (archive, installer, LUT, raw footage…) with multiple connections and resume, or open a cloud-drive share link (Baidu, Quark, Aliyun, 115, 123, Tianyi, Dropbox…). Dropbox and plain files are queued; other shares are mounted and return a path for browse_cloud. Download speed follows the user's drive membership; limits are never bypassed.",
+              inputSchema: schema([
+                "url": ["type": "string", "description": "File URL or share link; share text with 提取码 is fine"],
+                "access_code": ["type": "string", "description": "Share access code (提取码), if not in the text"],
+                "referer": string, "file_name": string,
+                "directory": ["type": "string", "description": "Destination folder inside the allowed roots (app_status)"]
+              ], required: ["url"])),
+        .init(name: "browse_cloud", description: "List a folder of the user's signed-in cloud drives or an opened share ('/' lists the drives).",
+              inputSchema: schema(["path": string, "refresh": ["type": "boolean"]])),
+        .init(name: "download_cloud", description: "Queue files or whole folders from browse_cloud paths; folders keep their structure and get one SHA-256 manifest.",
+              inputSchema: schema(["paths": stringArray, "directory": string], required: ["paths"])),
+        .init(name: "list_rss", description: "RSS subscriptions, auto-download rules and recent rule downloads.",
+              inputSchema: schema([:])),
+        .init(name: "add_rss_feed",
+              description: "Subscribe to a torrent RSS/Atom feed. The first fetch only records existing items (no backlog download). Requires the user to have accepted the in-app Torrent notice.",
+              inputSchema: schema(["url": string, "name": string, "interval_minutes": ["type": "integer", "minimum": 5]], required: ["url"])),
+        .init(name: "add_rss_rule",
+              description: "Add an auto-download rule: words that must all appear ('|' for alternatives) or a regex, words to exclude, and one download per episode.",
+              inputSchema: schema([
+                "name": string, "must_contain": string, "must_not_contain": string, "regex": ["type": "boolean"],
+                "one_per_episode": ["type": "boolean"], "feed_ids": stringArray, "directory": string
+              ], required: ["name"]))
     ]
 
     static let profileSchema: JSONValue = [

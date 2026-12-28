@@ -7,6 +7,7 @@ import MediaFetchVideo
 import MediaFetchTorrent
 import MediaFetchResolve
 import MediaFetchTools
+import MediaFetchCloud
 #endif
 
 enum AppRoute: String, Hashable {
@@ -19,6 +20,7 @@ enum AppRoute: String, Hashable {
     case tools
     case musicDownload
     case musicBrowser
+    case cloud
 }
 
 struct ContentView: View {
@@ -30,6 +32,10 @@ struct ContentView: View {
     @StateObject private var resolve = ResolveService()
     @StateObject private var tools = ToolService()
     @StateObject private var agentHost = AgentControlHost()
+    @StateObject private var cloud = CloudService(defaultDirectory: CloudPreferences.directory)
+    @StateObject private var rss = RSSService()
+    @State private var clipboard = ClipboardWatcher()
+    @AppStorage(ClipboardWatcher.enabledKey) private var watchClipboard = false
     @State private var autoSentJobs: Set<UUID> = []
     /// Only jobs finishing after launch are auto-sent; history is never replayed.
     @State private var appLaunchDate = Date()
@@ -56,9 +62,18 @@ struct ContentView: View {
             if DependencyRegistry.providers.isEmpty {
                 DependencyRegistry.providers.append(TorrentDefaults.dependencyItem)
                 DependencyRegistry.providers.append(TorrentDefaults.whisperItem)
+                DependencyRegistry.providers.append(TorrentDefaults.openListItem)
             }
             agentHost.configure(bridge: AgentControlBridge(
-                downloader: downloader, torrents: torrents, tools: tools, resolve: resolve, logins: streamingLogins))
+                downloader: downloader, torrents: torrents, tools: tools, resolve: resolve, logins: streamingLogins,
+                cloud: cloud, rss: rss))
+            rss.sink = { [torrents] source, rule in
+                _ = try await torrents.add(source, downloadDirectory: rule.downloadDirectory.map { URL(fileURLWithPath: $0, isDirectory: true) },
+                                           sequential: rule.sequential, selectFiles: false)
+            }
+            rss.startPolling()
+            clipboard.onLinks = { items in offer(items, origin: .clipboard) }
+            clipboard.setEnabled(watchClipboard)
             torrents.sessionSettings = TorrentPreferences.sessionSettings
             GlobalHotKey.shared.onTrigger = handleHotKey
             GlobalHotKey.shared.setEnabled(UserDefaults.standard.bool(forKey: GlobalHotKey.preferenceKey))
@@ -73,10 +88,27 @@ struct ContentView: View {
         .environmentObject(torrents)
         .environmentObject(agentHost)
         .environmentObject(tools)
+        .environmentObject(cloud)
+        .environmentObject(rss)
+        .onChange(of: watchClipboard) { _, enabled in clipboard.setEnabled(enabled) }
+        .overlay(alignment: .top) {
+            if let current = intake.offer {
+                IntakeOfferBanner(offer: current) {
+                    intake.offer = nil
+                    open(intake.route(current.items))
+                } onDismiss: {
+                    intake.offer = nil
+                }
+                .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: intake.offer)
         .onReceive(downloader.$jobs) { jobs in autoSendToResolve(jobs) }
         .onOpenURL(perform: handleOpenURL)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
             torrents.shutdown(keepSeeding: UserDefaults.standard.bool(forKey: TorrentService.keepSeedingKey))
+            cloud.stopEngine()
+            rss.stopPolling()
             agentHost.stop()
         }
 #endif
@@ -146,6 +178,13 @@ struct ContentView: View {
 #else
             EmptyView()
 #endif
+        case .cloud:
+#if !MEDIAFETCH_STORE_PROFILE
+            CloudView(service: cloud, onBack: goHome, intake: intake)
+                .navigationBarBackButtonHidden()
+#else
+            EmptyView()
+#endif
         case .settings:
             SettingsView(
                 viewModel: spotify,
@@ -169,10 +208,47 @@ struct ContentView: View {
         }
     }
 
-    /// `magnet:` links and `.torrent` files opened from Finder or a browser.
+    /// `magnet:` links and `.torrent` files opened from Finder or a browser;
+    /// `sooogood://add?…` from the browser extension (always asks first).
     private func handleOpenURL(_ url: URL) {
+        if url.scheme?.lowercased() == BrowserRequest.scheme {
+            NSApp.activate(ignoringOtherApps: true)
+            guard let request = BrowserRequest(url: url) else { return }
+            for (link, hint) in request.hints { intake.hints[link] = hint }
+            offer(request.items, origin: .browser)
+            return
+        }
         let items = url.isFileURL ? InputClassifier.classify(fileURLs: [url]) : InputClassifier.classify(url.absoluteString)
         open(intake.route(items))
+    }
+
+    private func offer(_ items: [RoutedInput], origin: IntakeOffer.Origin) {
+        guard !items.isEmpty else { return }
+        var remaining = items
+        if origin == .clipboard && UserDefaults.standard.bool(forKey: ClipboardWatcher.autoAddKey) {
+            // Plain files and Dropbox shares need no choices: add them in the
+            // background. Everything else still asks.
+            remaining = items.filter { item in
+                switch item {
+                case .directFile(let url):
+                    cloud.addDirect(url)
+                    return false
+                case .cloudShare(let share) where share.provider.downloadsShareLinksDirectly:
+                    Task { _ = try? await cloud.addShare(share) }
+                    return false
+                default:
+                    return true
+                }
+            }
+            if remaining.count < items.count {
+                intake.notice = String(localized: "已从剪贴板添加 \(items.count - remaining.count) 个下载")
+            }
+        }
+        guard !remaining.isEmpty else { return }
+        // Requests that arrive while a banner is up join it instead of replacing it.
+        let pending = intake.offer?.items ?? []
+        let merged = pending + remaining.filter { !pending.contains($0) }
+        intake.offer = IntakeOffer(origin: intake.offer?.origin ?? origin, items: merged)
     }
 
     /// ⌘⇧D: whatever links are on the clipboard go to the right page.

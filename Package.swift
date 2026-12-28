@@ -13,7 +13,8 @@ let package = Package(
         .library(name: "MediaFetchTorrent", targets: ["MediaFetchTorrent"]),
         .library(name: "MediaFetchResolve", targets: ["MediaFetchResolve"]),
         .library(name: "MediaFetchTools", targets: ["MediaFetchTools"]),
-        .library(name: "MediaFetchControl", targets: ["MediaFetchControl"])
+        .library(name: "MediaFetchControl", targets: ["MediaFetchControl"]),
+        .library(name: "MediaFetchCloud", targets: ["MediaFetchCloud"])
     ],
     targets: [
         .target(
@@ -53,6 +54,11 @@ let package = Package(
             dependencies: ["MediaFetchCore"],
             path: "Sources/MediaFetchControl"
         ),
+        .target(
+            name: "MediaFetchCloud",
+            dependencies: ["MediaFetchCore"],
+            path: "Sources/MediaFetchCloud"
+        ),
         .executableTarget(
             name: "SooogoodMCP",
             dependencies: ["MediaFetchCore", "MediaFetchControl"],
@@ -60,12 +66,12 @@ let package = Package(
         ),
         .executableTarget(
             name: "MediaFetch",
-            dependencies: ["MediaFetchCore", "MediaFetchVideo", "MediaFetchMusic", "MediaFetchTorrent", "MediaFetchResolve", "MediaFetchTools", "MediaFetchControl"],
+            dependencies: ["MediaFetchCore", "MediaFetchVideo", "MediaFetchMusic", "MediaFetchTorrent", "MediaFetchResolve", "MediaFetchTools", "MediaFetchControl", "MediaFetchCloud"],
             path: "Sources/MediaFetch"
         ),
         .testTarget(
             name: "MediaFetchTests",
-            dependencies: ["MediaFetch", "MediaFetchCore", "MediaFetchVideo", "MediaFetchMusic", "MediaFetchTorrent", "MediaFetchResolve", "MediaFetchTools", "MediaFetchControl"],
+            dependencies: ["MediaFetch", "MediaFetchCore", "MediaFetchVideo", "MediaFetchMusic", "MediaFetchTorrent", "MediaFetchResolve", "MediaFetchTools", "MediaFetchControl", "MediaFetchCloud"],
             path: "Tests/MediaFetchTests"
         )
     ],

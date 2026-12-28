@@ -2,6 +2,7 @@
 import Foundation
 import MediaFetchTools
 import MediaFetchTorrent
+import MediaFetchCloud
 
 enum TorrentDefaults {
     static var downloadDirectory: URL {
@@ -19,6 +20,16 @@ enum TorrentDefaults {
             level: path == nil ? .missing : .ready,
             detail: path ?? String(localized: "未安装，Torrent 功能不可用"),
             command: "brew install transmission-cli"
+        )
+    }
+
+    static func openListItem() -> DependencyItem {
+        let path = OpenListEngine.findExecutable()?.path
+        return DependencyItem(
+            id: "openlist", name: "OpenList", purpose: String(localized: "网盘账号与分享链接"),
+            level: path == nil ? .attention : .ready,
+            detail: path ?? String(localized: "未安装，只能下载直链和 Dropbox 分享"),
+            command: "brew install openlist"
         )
     }
 
