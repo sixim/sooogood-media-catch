@@ -174,16 +174,23 @@ public enum JobHistoryStore {
             .appendingPathComponent(filename)
     }
 
-    public static func load() -> [DownloadJob] {
-        guard let data = try? Data(contentsOf: historyURL),
-              let jobs = try? restoredJobs(from: data) else { return [] }
-        return jobs
+    public static func load(from url: URL = historyURL) -> [DownloadJob] {
+        interrupted(TolerantJSONList.load(DownloadJob.self, from: url, decoder: decoder))
     }
 
     public static func restoredJobs(from data: Data) throws -> [DownloadJob] {
+        interrupted(try TolerantJSONList.decode(DownloadJob.self, from: data, decoder: decoder).items)
+    }
+
+    private static var decoder: JSONDecoder {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        var jobs = try decoder.decode([DownloadJob].self, from: data)
+        return decoder
+    }
+
+    /// Jobs that were running when the app quit come back paused.
+    private static func interrupted(_ jobs: [DownloadJob]) -> [DownloadJob] {
+        var jobs = jobs
         for index in jobs.indices where [.downloading, .packaging, .suspended, .retrying].contains(jobs[index].status) {
             jobs[index].status = .paused
             jobs[index].updatedAt = Date()

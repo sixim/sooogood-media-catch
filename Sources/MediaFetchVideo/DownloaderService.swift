@@ -22,7 +22,16 @@ public final class DownloaderService: ObservableObject {
 #endif
 
     private var process: Process?
-    private var lineBuffer = ""
+    private var lineSplitter = LineSplitter()
+    /// Identifies the engine run whose output is being consumed; output that
+    /// arrives late from an earlier run (a lingering grandchild) is dropped.
+    private var outputGeneration = UUID()
+    /// Progress lines arrive many times a second; the UI gets the latest one
+    /// at most every `progressInterval` seconds.
+    private var pendingProgress: DownloadProgress?
+    private var progressFlushTask: Task<Void, Never>?
+    private var lastProgressFlush = Date.distantPast
+    static let progressInterval: TimeInterval = 0.25
     private var currentJobID: UUID?
     private var activeFormats: [SelectedFormatInfo] = []
     private var activeMediaID: String?
@@ -161,34 +170,36 @@ public final class DownloaderService: ObservableObject {
         isAnalyzing = true
         status = String(localized: "正在解析媒体信息…")
 
-        let task = Process()
-        let output = Pipe()
-        let errors = Pipe()
-        task.executableURL = URL(fileURLWithPath: ytDLPPath)
-        task.environment = toolchain.processEnvironment
         var cookieArguments: [String] = []
         if let cookieSource { cookieArguments += cookieSource.ytDLPArguments }
         if let cookieFile { cookieArguments += ["--cookies", cookieFile.url.path] }
-        task.arguments = YtDLPArgumentBuilder.analysisArguments(
+        let arguments = YtDLPArgumentBuilder.analysisArguments(
             url: url.absoluteString,
             sessionRateLimitCount: sessionRateLimitCount,
             cookieArguments: cookieArguments
         )
-        task.standardOutput = output
-        task.standardError = errors
+        let executable = URL(fileURLWithPath: ytDLPPath)
+        let environment = toolchain.processEnvironment
 
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             defer { cookieFile?.remove() }
-            do {
-                try task.run()
-                let data = output.fileHandleForReading.readDataToEndOfFile()
-                let errorData = errors.fileHandleForReading.readDataToEndOfFile()
-                task.waitUntilExit()
-                let stderr = String(data: errorData, encoding: .utf8) ?? ""
+            // Reads stdout and stderr concurrently: a chatty engine can fill
+            // the stderr pipe long before it prints the JSON on stdout.
+            let result = ProcessRunner.run(executable, arguments, environment: environment)
+            let data = result.stdout
+            let stderr = String(decoding: result.stderr, as: UTF8.self)
+            if result.status == -1 && data.isEmpty {
                 DispatchQueue.main.async {
+                    self?.isAnalyzing = false
+                    self?.status = String(localized: "无法启动下载引擎")
+                    self?.errorMessage = stderr
+                }
+                return
+            }
+            DispatchQueue.main.async {
                     guard let self else { return }
                     self.isAnalyzing = false
-                    if task.terminationStatus != 0 {
+                    if result.status != 0 {
                         if cookieSource == .safari && EngineErrorClassifier.isSafariCookiePermissionError(stderr) {
                             self.presentSafariPermissionHelp()
                             return
@@ -223,14 +234,7 @@ public final class DownloaderService: ObservableObject {
                         self.errorMessage = String(localized: "媒体信息无法读取：\(error.localizedDescription)")
                     }
                 }
-            } catch {
-                DispatchQueue.main.async {
-                    self?.isAnalyzing = false
-                    self?.status = String(localized: "无法启动下载引擎")
-                    self?.errorMessage = error.localizedDescription
-                }
             }
-        }
 #endif
     }
 
@@ -765,7 +769,12 @@ public final class DownloaderService: ObservableObject {
         progress = DownloadProgress()
         recentMessages = []
         engineLog = []
-        lineBuffer = ""
+        lineSplitter = LineSplitter()
+        pendingProgress = nil
+        progressFlushTask?.cancel()
+        progressFlushTask = nil
+        let generation = UUID()
+        outputGeneration = generation
         isDownloading = true
         status = String(localized: "正在准备下载…")
         updateJob(job.id) {
@@ -805,24 +814,30 @@ public final class DownloaderService: ObservableObject {
         task.standardOutput = output
         task.standardError = output
         process = task
-        output.fileHandleForReading.readabilityHandler = { [weak self] handle in
-            let data = handle.availableData
-            guard !data.isEmpty, let text = String(data: data, encoding: .utf8) else { return }
-            DispatchQueue.main.async { self?.consume(text) }
-        }
-        task.terminationHandler = { [weak self] finished in
-            DispatchQueue.main.async {
-                output.fileHandleForReading.readabilityHandler = nil
-                self?.handleTermination(finished, ytDLPPath: ytDLPPath)
-            }
-        }
         do {
             try task.run()
-            status = String(localized: "正在下载…")
         } catch {
-            output.fileHandleForReading.readabilityHandler = nil
             failCurrentJob(error.localizedDescription)
+            return
         }
+        // Started only after a successful launch: our write end is then closed
+        // by Process, so the reader sees EOF when the engine exits.
+        let stream = EngineOutputStream(output) { [weak self] data in
+            DispatchQueue.main.async { self?.consume(data, generation: generation) }
+        }
+        task.terminationHandler = { [weak self] finished in
+            // Wait for the last lines (MF_FILE comes at the very end), but not
+            // for a grandchild that inherited the pipe and keeps it open.
+            stream.waitForEnd(timeout: 2)
+            DispatchQueue.main.async {
+                guard let self, self.outputGeneration == generation else { return }
+                if let tail = self.lineSplitter.flush(), !tail.isEmpty { self.consumeLine(tail) }
+                self.outputGeneration = UUID()
+                self.flushPendingProgress()
+                self.handleTermination(finished, ytDLPPath: ytDLPPath)
+            }
+        }
+        setStatus(String(localized: "正在下载…"))
     }
 
     private func handleTermination(_ finished: Process, ytDLPPath: String) {
@@ -1103,28 +1118,52 @@ public final class DownloaderService: ObservableObject {
         startNextIfNeeded()
     }
 
-    private func consume(_ text: String) {
-        lineBuffer += text
-        let lines = lineBuffer.components(separatedBy: .newlines)
-        lineBuffer = lines.last ?? ""
-        for line in lines.dropLast() where !line.isEmpty { consumeLine(line) }
+    private func consume(_ data: Data, generation: UUID) {
+        guard generation == outputGeneration else { return }
+        for line in lineSplitter.append(data) where !line.isEmpty { consumeLine(line) }
+    }
+
+    /// Assigning a @Published property always notifies, even with the same value.
+    private func setStatus(_ text: String) {
+        if status != text { status = text }
+    }
+
+    private func flushPendingProgress() {
+        progressFlushTask?.cancel()
+        progressFlushTask = nil
+        guard let parsed = pendingProgress else { return }
+        pendingProgress = nil
+        lastProgressFlush = Date()
+        progress = parsed
+        setStatus(String(localized: "正在下载…"))
+        if let currentJobID {
+            updateJob(currentJobID) {
+                $0.progressFraction = parsed.fraction
+                $0.progressText = parsed.percentText
+                $0.stage = .downloading
+                $0.speedText = parsed.speedText.isEmpty ? nil : parsed.speedText
+                $0.etaText = parsed.etaText.isEmpty ? nil : parsed.etaText
+            }
+        }
     }
 
     private func consumeLine(_ line: String) {
         if let parsed = ProgressParser.parse(line) {
-            progress = parsed
-            status = String(localized: "正在下载…")
-            if let currentJobID {
-                updateJob(currentJobID) {
-                    $0.progressFraction = parsed.fraction
-                    $0.progressText = parsed.percentText
-                    $0.stage = .downloading
-                    $0.speedText = parsed.speedText.isEmpty ? nil : parsed.speedText
-                    $0.etaText = parsed.etaText.isEmpty ? nil : parsed.etaText
+            pendingProgress = parsed
+            let wait = Self.progressInterval - Date().timeIntervalSince(lastProgressFlush)
+            if wait <= 0 {
+                flushPendingProgress()
+            } else if progressFlushTask == nil {
+                progressFlushTask = Task { [weak self] in
+                    try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+                    guard !Task.isCancelled else { return }
+                    self?.flushPendingProgress()
                 }
             }
             return
         }
+        // Any other line marks a new phase: show the latest progress first.
+        flushPendingProgress()
         if line.hasPrefix("MF_POSTPROCESS|") {
             status = String(localized: "下载完成，正在无损封装…")
             if let currentJobID { updateJob(currentJobID) { $0.stage = .merging; $0.etaText = nil } }

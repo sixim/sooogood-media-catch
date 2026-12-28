@@ -148,7 +148,23 @@ public enum ManifestWriter {
         return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
-    private static func version(of executable: String, arguments: [String], firstLineOnly: Bool = false) -> String {
+    private static let versionCache = VersionCache()
+
+    /// Tool versions cost a process launch each (yt-dlp needs ~0.5 s to start
+    /// Python), so they are probed once per installed binary: the cache key
+    /// includes the file's modification date, and `yt-dlp -U` or
+    /// `brew upgrade` produces a fresh probe.
+    static func version(of executable: String, arguments: [String], firstLineOnly: Bool = false) -> String {
+        let modified = (try? FileManager.default.attributesOfItem(atPath: executable)[.modificationDate] as? Date)?
+            .timeIntervalSince1970 ?? 0
+        let key = "\(executable)|\(modified)|\(arguments.joined(separator: " "))|\(firstLineOnly)"
+        if let cached = versionCache.value(for: key) { return cached }
+        let probed = probeVersion(of: executable, arguments: arguments, firstLineOnly: firstLineOnly)
+        if probed != "unknown" { versionCache.store(probed, for: key) }
+        return probed
+    }
+
+    private static func probeVersion(of executable: String, arguments: [String], firstLineOnly: Bool) -> String {
         let process = Process()
         let pipe = Pipe()
         process.executableURL = URL(fileURLWithPath: executable)
@@ -165,4 +181,12 @@ public enum ManifestWriter {
             return "unknown"
         }
     }
+}
+
+private final class VersionCache: @unchecked Sendable {
+    private let lock = NSLock()
+    private var values: [String: String] = [:]
+
+    func value(for key: String) -> String? { lock.withLock { values[key] } }
+    func store(_ value: String, for key: String) { lock.withLock { values[key] = value } }
 }

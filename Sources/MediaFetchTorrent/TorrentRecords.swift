@@ -40,10 +40,9 @@ public enum TorrentHistoryStore {
     }
 
     public static func load(from url: URL = historyURL) -> [TorrentRecord] {
-        guard let data = try? Data(contentsOf: url) else { return [] }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        return (try? decoder.decode([TorrentRecord].self, from: data)) ?? []
+        return TolerantJSONList.load(TorrentRecord.self, from: url, decoder: decoder)
     }
 
     public static func save(_ records: [TorrentRecord], to url: URL = historyURL) throws {

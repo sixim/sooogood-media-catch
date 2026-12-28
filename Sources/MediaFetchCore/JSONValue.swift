@@ -71,3 +71,44 @@ extension JSONValue: ExpressibleByStringLiteral, ExpressibleByIntegerLiteral, Ex
     }
     public init(nilLiteral: ()) { self = .null }
 }
+
+/// Reading a list of saved records one element at a time: a record this
+/// version cannot read (a newer status value, a damaged entry) is skipped
+/// instead of discarding the whole history.
+public enum TolerantJSONList {
+    private struct Element<T: Decodable>: Decodable {
+        let value: T?
+        init(from decoder: Decoder) throws { value = try? T(from: decoder) }
+    }
+
+    /// Throws only when `data` is not a JSON array at all.
+    public static func decode<T: Decodable>(_ type: T.Type, from data: Data, decoder: JSONDecoder) throws -> (items: [T], skipped: Int) {
+        let elements = try decoder.decode([Element<T>].self, from: data)
+        let items = elements.compactMap(\.value)
+        return (items, elements.count - items.count)
+    }
+
+    /// Loads a history file. When records are skipped or the file cannot be
+    /// read at all, a copy is kept beside it (`<name>.unreadable-<date>.json`)
+    /// before the app's next save replaces it, so nothing is lost silently.
+    public static func load<T: Decodable>(_ type: T.Type, from url: URL, decoder: JSONDecoder) -> [T] {
+        guard let data = try? Data(contentsOf: url) else { return [] }
+        do {
+            let result = try decode(type, from: data, decoder: decoder)
+            if result.skipped > 0 { preserve(url) }
+            return result.items
+        } catch {
+            preserve(url)
+            return []
+        }
+    }
+
+    static func preserve(_ url: URL) {
+        let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
+        let copy = url.deletingPathExtension()
+            .appendingPathExtension("unreadable-\(stamp)")
+            .appendingPathExtension(url.pathExtension.isEmpty ? "json" : url.pathExtension)
+        try? FileManager.default.copyItem(at: url, to: copy)
+    }
+}
+

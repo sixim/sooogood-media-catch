@@ -13,8 +13,8 @@ public enum MediaFetchRelease {
     /// Change this together with the Apple Developer/App Store record; the
     /// Store preflight blocks partial identifier updates.
     public static let bundleIdentifier = "com.simon.mediafetch"
-    public static let version = "0.22.1"
-    public static let build = "35"
+    public static let version = "0.22.2"
+    public static let build = "36"
     public static let videoManifestSchema = 4
     public static let musicManifestSchema = 2
 }

@@ -93,8 +93,8 @@ final class MediaFetchTests: XCTestCase {
     func testReleaseMetadataUsesExpectedSchemaVersions() {
         XCTAssertEqual(MediaFetchRelease.bundleIdentifier, "com.simon.mediafetch")
         XCTAssertEqual(MediaFetchRelease.displayName, "Sooogood Media Catch")
-        XCTAssertEqual(MediaFetchRelease.version, "0.22.1")
-        XCTAssertEqual(MediaFetchRelease.build, "35")
+        XCTAssertEqual(MediaFetchRelease.version, "0.22.2")
+        XCTAssertEqual(MediaFetchRelease.build, "36")
         XCTAssertEqual(MediaFetchRelease.videoManifestSchema, 4)
         XCTAssertEqual(MediaFetchRelease.musicManifestSchema, 2)
     }

@@ -260,7 +260,7 @@ public final class ToolService: ObservableObject {
     private static func loadHistory(_ url: URL) -> [ToolJob] {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        return (try? decoder.decode([ToolJob].self, from: Data(contentsOf: url))) ?? []
+        return TolerantJSONList.load(ToolJob.self, from: url, decoder: decoder)
     }
 }
 #endif

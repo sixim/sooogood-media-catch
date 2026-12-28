@@ -1,4 +1,5 @@
 import Foundation
+import MediaFetchCore
 
 public struct SpotifyBridgeHistoryRecord: Codable, Equatable, Identifiable, Sendable {
     public let id: UUID
@@ -39,9 +40,9 @@ public enum SpotifyHistoryStore {
     }
 
     public static func load() -> [SpotifyBridgeHistoryRecord] {
-        guard let data = try? Data(contentsOf: historyURL),
-              let records = try? decoded(data) else { return [] }
-        return records
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return TolerantJSONList.load(SpotifyBridgeHistoryRecord.self, from: historyURL, decoder: decoder)
     }
 
     public static func save(_ records: [SpotifyBridgeHistoryRecord]) throws {
