@@ -172,6 +172,24 @@ struct CloudView: View {
                             browsePath = path
                             tab = .browse
                             notice = String(localized: "已打开分享，选择要下载的文件")
+                        case .saveToOwnDrive(let provider, let url, let code, let accountPath):
+                            // No engine driver opens these shares: hand the user the
+                            // provider's own page, with the code on the clipboard.
+                            if let code {
+                                NSPasteboard.general.clearContents()
+                                NSPasteboard.general.setString(code, forType: .string)
+                            }
+                            NSWorkspace.shared.open(url)
+                            if let accountPath {
+                                browsePath = accountPath
+                                tab = .browse
+                                notice = code == nil
+                                    ? String(localized: "已在浏览器打开\(provider.displayName)分享：点「保存到网盘」，保存后在这里刷新并下载")
+                                    : String(localized: "已在浏览器打开\(provider.displayName)分享（提取码已复制）：点「保存到网盘」，保存后在这里刷新并下载")
+                            } else {
+                                tab = .accounts
+                                notice = String(localized: "\(provider.displayName)分享需要先保存到你自己的网盘：已在浏览器打开分享页；再在这里添加\(provider.displayName)账号后即可浏览下载")
+                            }
                         }
                     case .directFile(let url), .webMedia(let url):
                         let hint = intake?.hints.removeValue(forKey: url.absoluteString)
@@ -560,7 +578,8 @@ struct CloudAccounts: View {
                     }
                 }
                 if let driver = service.driver(named: driverName) {
-                    ForEach(driver.fields.filter(\.required) + driver.fields.filter { !$0.required && Self.usefulOptional.contains($0.name) }) { field in
+                    ForEach((driver.fields.filter(\.required) + driver.fields.filter { !$0.required && Self.usefulOptional.contains($0.name) })
+                        .filter { !OpenListClient.isHiddenAccountField($0, driver: driver.name) }) { field in
                         fieldRow(field)
                     }
                     HStack {
@@ -578,7 +597,7 @@ struct CloudAccounts: View {
         }
     }
 
-    static let usefulOptional: Set<String> = ["root_folder_path", "root_folder_id", "download_api", "use_online_api", "order_by"]
+    static let usefulOptional: Set<String> = ["root_folder_path", "root_folder_id", "use_online_api", "order_by"]
 
     @ViewBuilder
     private func fieldRow(_ field: OpenListDriverField) -> some View {

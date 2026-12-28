@@ -26,6 +26,12 @@
   - 通过新注册的 `sooogood://add` 交给应用，只传链接、来源页和文件名，不传 Cookie。应用总会先显示确认横幅，网页无法静默触发下载。
 - MCP 新增 6 个工具：`add_download`、`browse_cloud`、`download_cloud`、`list_rss`、`add_rss_feed`、`add_rss_rule`。`list_tasks`、`get_task`、暂停/继续/取消和 `read_manifest` 也支持网盘任务。仍然不提供删除文件的工具。
 - 新增文字已有六种语言的翻译。App Store 版本不含网盘引擎、RSS 和浏览器扩展。
+- 对照真实 OpenList 4.2.10 修正：
+  - 新数据目录下引擎不会自动建立管理员。改为启动时通过 `OPENLIST_ADMIN_PASSWORD` 创建，日志里打印的初始密码会被原地遮盖。
+  - 驱动名对齐实测列表（MEGA 为 `Mega_nz`，123 为 `123PanShare`，OneDrive 分享为 `Onedrive Sharelink`）。蓝奏分享走 url 模式，提取码不会填进账号密码。
+  - 百度、夸克、UC、迅雷、天翼、TeraBox 在 OpenList 里没有分享驱动：粘贴这些分享时，应用会在浏览器打开分享页并复制提取码，请先「保存到网盘」，再从自己的账号浏览下载。
+  - 百度账号的下载方式固定为官方接口，不提供 crack 模式。
+  - 设置 `MF_LIVE_OPENLIST=1` 可以对本机真实引擎做集成测试：建立管理员、核对驱动名、挂载本地目录并多线程下载。
 
 ## 0.22.2 (build 36) · 下载引擎稳定性与性能
 

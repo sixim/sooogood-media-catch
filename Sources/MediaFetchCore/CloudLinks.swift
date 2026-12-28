@@ -45,27 +45,29 @@ public enum CloudProvider: String, Codable, CaseIterable, Sendable {
         case .dropbox: return ["Dropbox"]
         case .googleDrive: return ["GoogleDrive"]
         case .oneDrive: return ["Onedrive", "OnedriveAPP"]
-        case .mega: return ["Mega"]
+        case .mega: return ["Mega_nz"]
         case .terabox: return ["Terabox"]
         }
     }
 
+    /// Checked against OpenList 4.2.10's driver list: Baidu, Quark, UC,
+    /// Thunder, Tianyi and TeraBox have no share driver there, so their share
+    /// links are saved to the user's own drive first (see `savesShareToOwnDrive`).
     public var shareDrivers: [String] {
         switch self {
-        case .baidu: return ["BaiduShare"]
-        case .quark: return ["QuarkShare", "QuarkUCShare"]
-        case .uc: return ["UCShare", "QuarkUCShare"]
         case .aliyun: return ["AliyundriveShare"]
-        case .thunder: return ["ThunderShare"]
         case .pan115: return ["115 Share"]
-        case .pan123: return ["123PanShare", "123 Share"]
-        case .tianyi: return ["189Share"]
+        case .pan123: return ["123PanShare"]
         case .lanzou: return ["Lanzou"]
         case .pikpak: return ["PikPakShare"]
-        case .terabox: return ["TeraboxShare"]
-        case .dropbox, .googleDrive, .oneDrive, .mega: return []
+        case .oneDrive: return ["Onedrive Sharelink"]
+        case .baidu, .quark, .uc, .thunder, .tianyi, .terabox, .dropbox, .googleDrive, .mega: return []
         }
     }
+
+    /// Share links that can only be opened by saving them into the user's
+    /// own drive on the provider's page (保存到网盘), then browsing the account.
+    public var savesShareToOwnDrive: Bool { shareDrivers.isEmpty && !downloadsShareLinksDirectly }
 
     /// Dropbox share links are served by Dropbox itself as a plain download
     /// (`dl=1`), so they need no account and no engine.

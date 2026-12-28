@@ -105,6 +105,8 @@ public final class OpenListEngine: @unchecked Sendable {
             password = Self.randomSecret()
         }
         // Idempotent: re-applying keeps the Keychain and the engine's database in step.
+        // On a fresh database there is no admin yet (OpenList 4.2 only creates one at
+        // server start, from OPENLIST_ADMIN_PASSWORD), so this is a no-op there.
         try setAdminPassword(password)
         configuration.credentials.save(password)
 
@@ -113,6 +115,9 @@ public final class OpenListEngine: @unchecked Sendable {
         task.arguments = ["-c", Self.watchdogScript, "mediafetch-openlist", configuration.executable.path,
                           "server", "--data", dir.path, "--no-prefix"]
         task.currentDirectoryURL = dir
+        var environment = ProcessInfo.processInfo.environment
+        environment["OPENLIST_ADMIN_PASSWORD"] = password
+        task.environment = environment
         task.standardOutput = FileHandle.nullDevice
         let log = dir.appendingPathComponent("engine.log")
         manager.createFile(atPath: log.path, contents: nil)
@@ -126,7 +131,13 @@ public final class OpenListEngine: @unchecked Sendable {
         }
         for _ in 0..<150 {
             if !task.isRunning { throw OpenListError.notRunning(Self.tail(of: log)) }
-            if await client.ping() { return client }
+            if await client.ping() {
+                // OpenList logs the initial admin password in clear text when it
+                // creates the admin; mask it in place (same length, so the engine's
+                // open file handles keep working).
+                Self.mask(password, inLogsUnder: dir)
+                return client
+            }
             try await Task.sleep(nanoseconds: 100_000_000)
         }
         stop()
@@ -209,6 +220,27 @@ public final class OpenListEngine: @unchecked Sendable {
         guard process.terminationStatus == 0 else {
             let detail = String(decoding: data.suffix(200), as: UTF8.self).replacingOccurrences(of: password, with: "•••")
             throw OpenListError.notRunning(String(localized: "无法设置管理员密码") + " " + detail)
+        }
+    }
+
+    static func mask(_ secret: String, inLogsUnder dir: URL) {
+        let needle = Data(secret.utf8)
+        guard !needle.isEmpty else { return }
+        var files = [dir.appendingPathComponent("engine.log")]
+        if let logs = try? FileManager.default.contentsOfDirectory(at: dir.appendingPathComponent("log"), includingPropertiesForKeys: nil) {
+            files += logs
+        }
+        let mask = Data(repeating: UInt8(ascii: "*"), count: needle.count)
+        for file in files {
+            guard let data = try? Data(contentsOf: file), data.range(of: needle) != nil,
+                  let handle = try? FileHandle(forUpdating: file) else { continue }
+            var searchStart = data.startIndex
+            while let range = data.range(of: needle, in: searchStart..<data.endIndex) {
+                try? handle.seek(toOffset: UInt64(range.lowerBound))
+                try? handle.write(contentsOf: mask)
+                searchStart = range.upperBound
+            }
+            try? handle.close()
         }
     }
 

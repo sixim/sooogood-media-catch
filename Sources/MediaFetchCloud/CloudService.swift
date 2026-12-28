@@ -53,6 +53,9 @@ public enum CloudShareOutcome: Equatable, Sendable {
     case queued([CloudJob])
     /// Mounted in the engine; browse this path to pick files.
     case mounted(path: String)
+    /// The engine cannot open this provider's shares: save the share into the
+    /// user's own drive on the provider's page, then browse the account.
+    case saveToOwnDrive(provider: CloudProvider, url: URL, accessCode: String?, accountPath: String?)
 }
 
 /// UI-facing façade for cloud-drive and plain HTTP downloads: queue,
@@ -186,8 +189,9 @@ public final class CloudService: ObservableObject {
         let client = try await ensureEngine()
         guard let definition = self.driver(named: driver) else { throw OpenListError.unsupported(driver) }
         var addition: [String: JSONValue] = [:]
+        let locked = OpenListClient.lockedValues(forDriver: driver)
         for field in definition.fields {
-            let value = (values[field.name] ?? field.defaultValue).trimmingCharacters(in: .whitespacesAndNewlines)
+            let value = (locked[field.name] ?? values[field.name] ?? field.defaultValue).trimmingCharacters(in: .whitespacesAndNewlines)
             if value.isEmpty { continue }
             switch field.type {
             case "bool": addition[field.name] = .bool(value == "true")
@@ -246,6 +250,11 @@ public final class CloudService: ObservableObject {
     public func addShare(_ share: CloudShareLink, directory: URL? = nil) async throws -> CloudShareOutcome {
         if let direct = share.directDownloadURL {
             return .queued([addDirect(direct, directory: directory)])
+        }
+        if share.provider.savesShareToOwnDrive {
+            if engineStatus == .running { await refreshStorages() }
+            let account = storages.first { $0.provider == share.provider && !$0.isShareMount && $0.isWorking }
+            return .saveToOwnDrive(provider: share.provider, url: share.url, accessCode: share.accessCode, accountPath: account?.mountPath)
         }
         let client = try await ensureEngine()
         if let existing = storages.first(where: { $0.isShareMount && $0.remark == share.url.absoluteString }) {

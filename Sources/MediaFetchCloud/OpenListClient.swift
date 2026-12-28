@@ -253,14 +253,20 @@ public final class OpenListClient: @unchecked Sendable {
                                      accounts: [OpenListStorage]) -> (addition: [String: JSONValue], missing: [String]) {
         var addition: [String: JSONValue] = [:]
         let account = accounts.first { $0.provider == share.provider && !$0.isShareMount && $0.isWorking }
+        let shareSecretFields: Set<String> = ["pwd", "share_pwd", "share_password", "sharepassword", "receive_code", "passcode", "access_code"]
+        // A plain "password" is the share's password only when the driver has no
+        // share-specific one (OneDrive); otherwise it is the account password (Lanzou).
+        let hasShareSecretField = driver.fields.contains { shareSecretFields.contains($0.name.lowercased()) }
         for field in driver.fields {
             let name = field.name.lowercased()
-            if ["share_url", "url", "link", "share_link"].contains(name) {
+            if name == "type", field.options.contains("url") {
+                addition[field.name] = "url" // Lanzou: open by share link, not by account
+            } else if ["share_url", "shareurl", "url", "link", "share_link"].contains(name) {
                 addition[field.name] = .string(share.url.absoluteString)
             } else if ["surl", "share_id", "shareid", "share_code", "sharekey", "share_key", "pwd_id"].contains(name)
                         || (name == "code" && share.provider == .tianyi) {
                 addition[field.name] = .string(share.shareID)
-            } else if ["pwd", "share_pwd", "password", "share_password", "sharepassword", "receive_code", "passcode", "access_code"].contains(name) {
+            } else if shareSecretFields.contains(name) || (name == "password" && !hasShareSecretField) {
                 if let code = share.accessCode { addition[field.name] = .string(code) }
             } else if let value = account?.addition[field.name], value != .string("") {
                 addition[field.name] = value
@@ -271,6 +277,18 @@ public final class OpenListClient: @unchecked Sendable {
         }
         let missing = driver.fields.filter { $0.required && (addition[$0.name] == nil || addition[$0.name] == .string("")) }.map(\.name)
         return (addition, missing)
+    }
+
+    /// Values Sooogood always sets, whatever the form says. Baidu's "crack"
+    /// download modes fetch links meant for other clients to get around the
+    /// speed limit, which Sooogood does not do.
+    public static func lockedValues(forDriver driver: String) -> [String: String] {
+        driver == "BaiduNetdisk" ? ["download_api": "official"] : [:]
+    }
+
+    /// Fields hidden from the account form: locked values and crack settings.
+    public static func isHiddenAccountField(_ field: OpenListDriverField, driver: String) -> Bool {
+        lockedValues(forDriver: driver)[field.name] != nil || field.name.lowercased().contains("crack")
     }
 
     static func join(_ path: String, _ name: String) -> String {

@@ -772,6 +772,80 @@
         }
       }
     },
+    "%@分享无法由引擎直接打开：请用户在网盘页面把分享「保存到网盘」，再从账号里浏览下载。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Engine kann %@-Freigaben nicht direkt öffnen: Bitte den Nutzer, die Freigabe auf der Seite des Dienstes im eigenen Speicher zu sichern und sie dann über das Konto zu durchsuchen und herunterzuladen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The engine can't open %@ shares directly: ask the user to save the share to their own drive on the drive's page, then browse and download it from the account."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le moteur ne peut pas ouvrir directement les partages %@ : demandez à l'utilisateur d'enregistrer le partage dans son propre espace depuis la page du service, puis de le parcourir et le télécharger depuis le compte."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エンジンは %@ の共有を直接開けません。ユーザーにサービスのページで共有を自分のドライブに保存してもらい、アカウントから参照してダウンロードしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "엔진은 %@ 공유를 직접 열 수 없습니다. 사용자가 서비스 페이지에서 공유를 자신의 드라이브에 저장한 뒤 계정에서 찾아 다운로드하도록 안내하세요."
+          }
+        }
+      }
+    },
+    "%@分享需要先保存到你自己的网盘：已在浏览器打开分享页；再在这里添加%@账号后即可浏览下载": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-Freigaben müssen zuerst im eigenen Speicher gesichert werden: Die Freigabeseite ist im Browser geöffnet. Füge hier dein %2$@-Konto hinzu, um sie zu durchsuchen und herunterzuladen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ shares must first be saved to your own drive: the share page is open in your browser. Add your %2$@ account here to browse and download it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les partages %1$@ doivent d'abord être enregistrés dans votre propre espace : la page du partage est ouverte dans le navigateur. Ajoutez ici votre compte %2$@ pour le parcourir et le télécharger."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ の共有は、まず自分のドライブに保存する必要があります。共有ページをブラウザで開きました。ここで %2$@ アカウントを追加すると参照・ダウンロードできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 공유는 먼저 자신의 드라이브에 저장해야 합니다. 공유 페이지를 브라우저에서 열었습니다. 여기에서 %2$@ 계정을 추가하면 찾아보고 다운로드할 수 있습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@分享需要先保存到你自己的网盘：已在浏览器打开分享页；再在这里添加%2$@账号后即可浏览下载"
+          }
+        }
+      }
+    },
     "%lld · %@": {
       "localizations": {
         "zh-Hans": {
@@ -14091,6 +14165,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "여기서 로그인됨"
+          }
+        }
+      }
+    },
+    "已在浏览器打开%@分享（提取码已复制）：点「保存到网盘」，保存后在这里刷新并下载": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@-Freigabe im Browser geöffnet (Zugangscode kopiert): Klicke auf „In meinem Speicher sichern“, aktualisiere dann hier und lade herunter."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opened the %@ share in your browser (access code copied): click “Save to my drive”, then refresh here and download."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partage %@ ouvert dans le navigateur (code d'accès copié) : cliquez sur « Enregistrer dans mon espace », puis actualisez ici et téléchargez."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ の共有をブラウザで開きました（アクセスコードはコピー済み）。「ドライブに保存」をクリックし、ここで更新してダウンロードしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 공유를 브라우저에서 열었습니다(접근 코드 복사됨). '내 드라이브에 저장'을 누른 뒤 여기서 새로 고침하고 다운로드하세요."
+          }
+        }
+      }
+    },
+    "已在浏览器打开%@分享：点「保存到网盘」，保存后在这里刷新并下载": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@-Freigabe im Browser geöffnet: Klicke auf „In meinem Speicher sichern“, aktualisiere dann hier und lade herunter."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opened the %@ share in your browser: click “Save to my drive”, then refresh here and download."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partage %@ ouvert dans le navigateur : cliquez sur « Enregistrer dans mon espace », puis actualisez ici et téléchargez."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ の共有をブラウザで開きました。「ドライブに保存」をクリックし、ここで更新してダウンロードしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 공유를 브라우저에서 열었습니다. '내 드라이브에 저장'을 누른 뒤 여기서 새로 고침하고 다운로드하세요."
           }
         }
       }

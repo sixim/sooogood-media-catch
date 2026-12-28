@@ -64,9 +64,11 @@ final class MockOpenList: URLProtocol {
         case "/api/admin/driver/list":
             api(200, data: [
                 "BaiduNetdisk": ["additional": [["name": "refresh_token", "type": "string", "required": true]]],
-                "BaiduShare": ["additional": [["name": "surl", "type": "string", "required": true], ["name": "pwd", "type": "string"],
-                                              ["name": "BDUSS", "type": "string", "required": true], ["name": "cookie", "type": "string"],
-                                              ["name": "root_folder_path", "type": "string", "default": "/"]]]
+                // Field names as OpenList 4.2.10 reports them.
+                "AliyundriveOpen": ["additional": [["name": "refresh_token", "type": "string", "required": true]]],
+                "AliyundriveShare": ["additional": [["name": "refresh_token", "type": "string", "required": true],
+                                                    ["name": "share_id", "type": "string", "required": true], ["name": "share_pwd", "type": "string"],
+                                                    ["name": "root_folder_id", "type": "string", "required": true, "default": "root"]]]
             ])
         case "/api/admin/storage/create":
             Self.lock.withLock {
@@ -167,32 +169,43 @@ final class CloudServiceTests: XCTestCase {
         MockOpenList.reset(files: [:])
         let service = service()
         await service.refreshStorages()
-        let share = try XCTUnwrap(CloudShareLink.parse(URL(string: "https://pan.baidu.com/s/1AbCdEfG?pwd=x1y2")!))
-        // BDUSS is required but the signed-in account has none: tell the user what to do.
+        let share = CloudShareLink(provider: .aliyun, url: URL(string: "https://www.alipan.com/s/AbCdEfGh1")!, shareID: "AbCdEfGh1", accessCode: "x1y2")
+        // The share driver reads with the viewer's own refresh token: no Aliyun account yet.
         do {
             _ = try await service.addShare(share)
-            XCTFail("needs a Baidu session")
+            XCTFail("needs an Aliyun session")
         } catch let error as OpenListError {
             guard case .missingFields = error else { return XCTFail("\(error)") }
         }
         MockOpenList.lock.withLock {
-            MockOpenList.storages[0]["addition"] = #"{"refresh_token":"rt","BDUSS":"bd-session","cookie":"BDUSS=bd-session"}"#
+            MockOpenList.storages.append(["id": 2, "mount_path": "/阿里云盘", "driver": "AliyundriveOpen", "status": "work", "disabled": false,
+                                          "remark": "", "addition": #"{"refresh_token":"ali-rt"}"#])
         }
         await service.refreshStorages()
         let outcome = try await service.addShare(share)
         guard case .mounted(let path) = outcome else { return XCTFail("\(outcome)") }
         XCTAssertTrue(path.hasPrefix(OpenListClient.shareRoot))
         let created = try XCTUnwrap(MockOpenList.lock.withLock { MockOpenList.calls.last { $0.path == "/api/admin/storage/create" }?.body })
-        XCTAssertEqual(created["driver"] as? String, "BaiduShare")
+        XCTAssertEqual(created["driver"] as? String, "AliyundriveShare")
         XCTAssertEqual(created["web_proxy"] as? Bool, true)
         let addition = try XCTUnwrap((created["addition"] as? String).flatMap { try JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: String] })
-        XCTAssertEqual(addition["surl"], "1AbCdEfG")
-        XCTAssertEqual(addition["pwd"], "x1y2")
-        XCTAssertEqual(addition["BDUSS"], "bd-session")
-        XCTAssertEqual(addition["root_folder_path"], "/")
+        XCTAssertEqual(addition["share_id"], "AbCdEfGh1")
+        XCTAssertEqual(addition["share_pwd"], "x1y2")
+        XCTAssertEqual(addition["refresh_token"], "ali-rt")
+        XCTAssertEqual(addition["root_folder_id"], "root")
         // The same share again reuses the mount.
         let again = try await service.addShare(share)
         XCTAssertEqual(again, .mounted(path: path))
+    }
+
+    func testBaiduShareIsSavedToOwnDriveInsteadOfMounted() async throws {
+        MockOpenList.reset(files: [:])
+        let service = service()
+        await service.refreshStorages()
+        let share = try XCTUnwrap(CloudShareLink.parse(URL(string: "https://pan.baidu.com/s/1AbCdEfG?pwd=x1y2")!))
+        let outcome = try await service.addShare(share)
+        XCTAssertEqual(outcome, .saveToOwnDrive(provider: .baidu, url: share.url, accessCode: "x1y2", accountPath: "/百度网盘"))
+        XCTAssertFalse(MockOpenList.lock.withLock { MockOpenList.calls.contains { $0.path == "/api/admin/storage/create" } })
     }
 
     func testFolderDownloadKeepsStructureAndWritesOneManifest() async throws {
@@ -251,6 +264,78 @@ final class CloudServiceTests: XCTestCase {
         XCTAssertEqual(config["jwt_secret"] as? String, "keep")
         let mode = try FileManager.default.attributesOfItem(atPath: root.appendingPathComponent("config.json").path)[.posixPermissions] as? Int
         XCTAssertEqual(mode, 0o600)
+    }
+
+    func testMasksAdminPasswordInEngineLogsInPlace() throws {
+        let logs = root.appendingPathComponent("log")
+        try FileManager.default.createDirectory(at: logs, withIntermediateDirectories: true)
+        try Data("created admin, password is: s3cret-pw\nok\n".utf8).write(to: root.appendingPathComponent("engine.log"))
+        try Data("a s3cret-pw b s3cret-pw\n".utf8).write(to: logs.appendingPathComponent("openlist.log"))
+        OpenListEngine.mask("s3cret-pw", inLogsUnder: root)
+        XCTAssertEqual(try String(contentsOf: root.appendingPathComponent("engine.log"), encoding: .utf8), "created admin, password is: *********\nok\n")
+        XCTAssertEqual(try String(contentsOf: logs.appendingPathComponent("openlist.log"), encoding: .utf8), "a ********* b *********\n")
+    }
+
+    /// Runs the real Homebrew engine: `MF_LIVE_OPENLIST=1 swift test --filter testLiveEngine`.
+    func testLiveEngineCreatesAdminListsDriversAndMountsLocalFolder() async throws {
+        guard ProcessInfo.processInfo.environment["MF_LIVE_OPENLIST"] == "1", let executable = OpenListEngine.findExecutable() else {
+            throw XCTSkip("set MF_LIVE_OPENLIST=1 with openlist installed")
+        }
+        let engine = OpenListEngine(configuration: .init(executable: executable, dataDirectory: root.appendingPathComponent("engine"),
+                                                         credentials: InMemoryOpenListCredentialStore()))
+        defer { engine.stop() }
+        let client = try await engine.start()
+        let drivers = try await client.drivers()
+        let names = Set(drivers.map(\.name))
+        for provider in CloudProvider.allCases {
+            XCTAssertFalse(Set(provider.accountDrivers).isDisjoint(with: names), "\(provider) has no account driver")
+            for share in provider.shareDrivers { XCTAssertTrue(names.contains(share), "\(provider): \(share) is not a driver") }
+        }
+        XCTAssertTrue(try XCTUnwrap(drivers.first { $0.name == "BaiduNetdisk" }).fields.contains { $0.name == "download_api" })
+        let shared = root.appendingPathComponent("shared/sub")
+        try FileManager.default.createDirectory(at: shared, withIntermediateDirectories: true)
+        let payload = Data((0..<300_000).map { UInt8(truncatingIfNeeded: $0 &* 7) })
+        try payload.write(to: shared.appendingPathComponent("clip 1.bin"))
+        _ = try await client.createStorage(driver: "Local", mountPath: "/local", addition: ["root_folder_path": .string(root.appendingPathComponent("shared").path)])
+        let top = try await client.list("/local")
+        XCTAssertEqual(top.map(\.name), ["sub"])
+        let files = try await client.list("/local/sub")
+        let file = try XCTUnwrap(files.first)
+        let link = try await client.downloadLink(for: "/local/sub/\(file.name)")
+        let downloaded = try await SegmentedDownload(request: HTTPDownloadRequest(url: link.url, headers: link.headers,
+                                                                                   destinationDirectory: root.appendingPathComponent("out"),
+                                                                                   connections: 3)).start()
+        XCTAssertEqual(try Data(contentsOf: downloaded), payload)
+        let log = try String(contentsOf: root.appendingPathComponent("engine/engine.log"), encoding: .utf8)
+        XCTAssertFalse(log.contains("initial password is: ") && !log.contains("initial password is: *"), "admin password must be masked")
+    }
+
+    func testShareFieldsFollowRealDriverNames() throws {
+        func field(_ name: String, _ type: String = "string", required: Bool = false, options: [String] = [], defaultValue: String = "") -> OpenListDriverField {
+            OpenListDriverField(.object(["name": .string(name), "type": .string(type), "default": .string(defaultValue),
+                                         "options": .string(options.joined(separator: ",")), "required": .bool(required)]))
+        }
+        let lanzou = OpenListDriver(name: "Lanzou", fields: [field("type", "select", options: ["account", "cookie", "url"], defaultValue: "cookie"),
+                                                             field("account"), field("password"), field("share_password"),
+                                                             field("shareUrl", required: true), field("root_folder_id", required: true, defaultValue: "-1")])
+        let share = try XCTUnwrap(CloudShareLink.parse(URL(string: "https://wwi.lanzoui.com/iAbc123?pwd=7x9k")!))
+        let (addition, missing) = OpenListClient.shareAddition(for: share, driver: lanzou, accounts: [])
+        XCTAssertEqual(missing, [])
+        XCTAssertEqual(addition["type"], "url")
+        XCTAssertEqual(addition["shareUrl"], .string(share.url.absoluteString))
+        XCTAssertEqual(addition["share_password"], "7x9k")
+        XCTAssertNil(addition["password"], "the access code must not land in the account password")
+
+        let onedrive = OpenListDriver(name: "Onedrive Sharelink", fields: [field("url", required: true), field("password")])
+        let od = CloudShareLink(provider: .oneDrive, url: URL(string: "https://1drv.ms/f/s!abc")!, shareID: "abc", accessCode: "pw1")
+        XCTAssertEqual(OpenListClient.shareAddition(for: od, driver: onedrive, accounts: []).addition["password"], "pw1")
+
+        XCTAssertEqual(OpenListClient.lockedValues(forDriver: "BaiduNetdisk"), ["download_api": "official"])
+        XCTAssertTrue(OpenListClient.isHiddenAccountField(field("custom_crack_ua"), driver: "BaiduNetdisk"))
+        XCTAssertTrue(CloudProvider.baidu.savesShareToOwnDrive)
+        XCTAssertTrue(CloudProvider.quark.savesShareToOwnDrive)
+        XCTAssertFalse(CloudProvider.aliyun.savesShareToOwnDrive)
+        XCTAssertFalse(CloudProvider.dropbox.savesShareToOwnDrive)
     }
 
     func testRedactsSignedQueries() {

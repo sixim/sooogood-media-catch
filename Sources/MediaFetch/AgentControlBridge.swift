@@ -411,6 +411,12 @@ final class AgentControlBridge: ControlHandler, @unchecked Sendable {
             case .queued(let jobs): return ["queued": .array(jobs.map(cloudSummary))]
             case .mounted(let path):
                 return ["mounted": .string(path), "next": "Call browse_cloud with this path, then download_cloud with the paths to fetch."]
+            case .saveToOwnDrive(let provider, _, _, let accountPath):
+                var result: [String: JSONValue] = [
+                    "needs_user": .string(String(localized: "\(provider.displayName)分享无法由引擎直接打开：请用户在网盘页面把分享「保存到网盘」，再从账号里浏览下载。")),
+                ]
+                if let accountPath { result["account_path"] = .string(accountPath) }
+                return .object(result)
             }
         case .directFile(let url), .webMedia(let url):
             let job = cloud.addDirect(url, referer: try args.optionalString("referer"), fileName: try args.optionalString("file_name"), directory: directory)
