@@ -1902,6 +1902,40 @@
         }
       }
     },
+    "Cookie：在浏览器登录网盘网页版，打开开发者工具 › 网络，复制请求里的 Cookie。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cookie: Auf der Website des Dienstes anmelden, Entwicklertools › Netzwerk öffnen und das Cookie einer Anfrage kopieren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cookie: sign in to the drive's website, open Developer Tools › Network and copy the Cookie from a request."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cookie : connectez-vous au site du service, ouvrez Outils de développement › Réseau et copiez le Cookie d'une requête."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cookie：ブラウザでドライブの Web 版にログインし、開発者ツール › ネットワークでリクエストの Cookie をコピーします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cookie: 브라우저에서 드라이브 웹에 로그인한 뒤 개발자 도구 › 네트워크에서 요청의 Cookie를 복사합니다."
+          }
+        }
+      }
+    },
     "DaVinci Resolve": {},
     "DaVinci Resolve 没有运行，请先打开达芬奇并载入一个项目": {
       "localizations": {
@@ -2860,6 +2894,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "RSS 구독 및 자동 다운로드"
+          }
+        }
+      }
+    },
+    "Refresh Token：在 OpenList 的授权页（api.oplist.org）扫码登录阿里云盘后取得。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh-Token: Auf der Autorisierungsseite von OpenList (api.oplist.org) den Aliyun-Drive-QR-Code scannen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh token: scan the QR code for Aliyun Drive on OpenList's authorisation page (api.oplist.org)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeton d'actualisation : scannez le QR code Aliyun Drive sur la page d'autorisation d'OpenList (api.oplist.org)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh Token：OpenList の認可ページ（api.oplist.org）で Aliyun Drive の QR コードを読み取って取得します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh Token: OpenList 인증 페이지(api.oplist.org)에서 Aliyun Drive QR 코드를 스캔해 받습니다."
+          }
+        }
+      }
+    },
+    "Refresh Token：在 OpenList 的授权页（api.oplist.org）登录后取得。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh-Token: Auf der Autorisierungsseite von OpenList (api.oplist.org) anmelden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh token: sign in on OpenList's authorisation page (api.oplist.org)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeton d'actualisation : connectez-vous sur la page d'autorisation d'OpenList (api.oplist.org)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh Token：OpenList の認可ページ（api.oplist.org）でログインして取得します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh Token: OpenList 인증 페이지(api.oplist.org)에서 로그인해 받습니다."
+          }
+        }
+      }
+    },
+    "Refresh Token：在 OpenList 的授权页（api.oplist.org）登录百度后取得。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh-Token: Auf der Autorisierungsseite von OpenList (api.oplist.org) bei Baidu anmelden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh token: sign in to Baidu on OpenList's authorisation page (api.oplist.org)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeton d'actualisation : connectez-vous à Baidu sur la page d'autorisation d'OpenList (api.oplist.org)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh Token：OpenList の認可ページ（api.oplist.org）で Baidu にログインして取得します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh Token: OpenList 인증 페이지(api.oplist.org)에서 Baidu에 로그인해 받습니다."
           }
         }
       }
@@ -4951,6 +5087,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "에이전트는 '다운로드', '동영상'과 앱에서 선택한 폴더만 읽고 쓸 수 있습니다. 로그인이 필요한 사이트는 설정에서 지정한 로그인 방법을 사용하며, 토렌트는 먼저 앱에서 사용 안내에 동의해야 합니다."
+          }
+        }
+      }
+    },
+    "client_id / client_secret：在 123 云盘开放平台申请。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "client_id / client_secret: auf der Entwicklerplattform von 123pan beantragen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "client_id / client_secret: apply on the 123pan developer platform."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "client_id / client_secret : à demander sur la plateforme développeur de 123pan."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "client_id / client_secret：123pan の開発者プラットフォームで申請します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "client_id / client_secret: 123pan 개발자 플랫폼에서 신청합니다."
           }
         }
       }
@@ -21868,6 +22038,40 @@
         }
       }
     },
+    "查看图文说明": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bebilderte Anleitung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step-by-step guide"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guide illustré"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手順ガイド"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "단계별 안내"
+          }
+        }
+      }
+    },
     "查看演示": {
       "localizations": {
         "de": {
@@ -30281,6 +30485,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "계정 자격 증명(Cookie, Refresh Token 등)은 클라우드 공식 사이트나 공식 인증 페이지에서 받으세요. 로컬 OpenList 데이터베이스에만 기록되며 Sooogood는 업로드하거나 로그에 남기지 않습니다. 속도는 멤버십 등급을 따르며 Sooogood는 어떤 클라우드의 속도 제한이나 유료 정책도 우회하지 않습니다."
+          }
+        }
+      }
+    },
+    "账号和密码（迅雷还需要按说明取得 creditkey）。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konto und Passwort (Thunder braucht zusätzlich einen creditkey, siehe Anleitung)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account and password (Thunder also needs a creditkey; see the guide)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identifiant et mot de passe (Thunder demande aussi une creditkey ; voir le guide)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントとパスワード（Thunder はガイドに従って creditkey も必要です）。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정과 비밀번호(Thunder는 안내에 따라 creditkey도 필요합니다)."
           }
         }
       }

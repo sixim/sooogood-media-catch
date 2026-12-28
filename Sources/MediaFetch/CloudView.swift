@@ -564,6 +564,11 @@ struct CloudAccounts: View {
         MediaFetchPanel {
             VStack(alignment: .leading, spacing: 10) {
                 Text("添加网盘账号").font(.headline).foregroundStyle(MediaFetchTheme.primaryText)
+                HStack(spacing: 6) {
+                    Image(systemName: "key").foregroundStyle(MediaFetchTheme.cloudAccent)
+                    Text(provider.signInHint).font(.caption).foregroundStyle(MediaFetchTheme.secondaryText)
+                    Link(String(localized: "查看图文说明"), destination: provider.signInGuide).font(.caption)
+                }
                 HStack {
                     Picker("网盘", selection: $provider) {
                         ForEach(accountProviders, id: \.self) { Text($0.displayName).tag($0) }
@@ -587,7 +592,7 @@ struct CloudAccounts: View {
                             .buttonStyle(.borderedProminent).tint(MediaFetchTheme.cloudAccent).disabled(saving)
                         if saving { ProgressView().controlSize(.small) }
                     }
-                } else if service.engineStatus == .running {
+                } else if service.engineStatus == .running && !service.drivers.isEmpty {
                     Text("当前网盘引擎版本不支持 \(provider.displayName)").font(.caption).foregroundStyle(MediaFetchTheme.warning)
                 } else {
                     ProgressView().controlSize(.small)

@@ -65,6 +65,41 @@ public enum CloudProvider: String, Codable, CaseIterable, Sendable {
         }
     }
 
+    /// OpenList's own page on how to get this drive's sign-in credential.
+    public var signInGuide: URL {
+        let slug: String
+        switch self {
+        case .baidu: slug = "baidu"
+        case .quark: slug = "quark"
+        case .uc: slug = "uc"
+        case .aliyun: slug = "aliyundrive_open"
+        case .thunder: slug = "thunder"
+        case .pan115: slug = "115"
+        case .pan123: slug = "123_open"
+        case .tianyi: slug = "189"
+        case .lanzou: slug = "lanzou"
+        case .pikpak: slug = "pikpak"
+        case .dropbox: slug = "dropbox"
+        case .googleDrive: slug = "google_drive"
+        case .oneDrive: slug = "onedrive"
+        case .mega: slug = "mega"
+        case .terabox: slug = "terabox"
+        }
+        return URL(string: "https://doc.oplist.org/guide/drivers/\(slug)")!
+    }
+
+    /// How the credential is obtained, in one line for the account form.
+    public var signInHint: String {
+        switch self {
+        case .baidu: return String(localized: "Refresh Token：在 OpenList 的授权页（api.oplist.org）登录百度后取得。")
+        case .aliyun: return String(localized: "Refresh Token：在 OpenList 的授权页（api.oplist.org）扫码登录阿里云盘后取得。")
+        case .googleDrive, .oneDrive, .dropbox: return String(localized: "Refresh Token：在 OpenList 的授权页（api.oplist.org）登录后取得。")
+        case .quark, .uc, .pan115, .terabox, .tianyi: return String(localized: "Cookie：在浏览器登录网盘网页版，打开开发者工具 › 网络，复制请求里的 Cookie。")
+        case .pan123: return String(localized: "client_id / client_secret：在 123 云盘开放平台申请。")
+        case .pikpak, .mega, .lanzou, .thunder: return String(localized: "账号和密码（迅雷还需要按说明取得 creditkey）。")
+        }
+    }
+
     /// Share links that can only be opened by saving them into the user's
     /// own drive on the provider's page (保存到网盘), then browsing the account.
     public var savesShareToOwnDrive: Bool { shareDrivers.isEmpty && !downloadsShareLinksDirectly }
