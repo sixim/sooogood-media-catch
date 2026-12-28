@@ -54,12 +54,13 @@ if [[ "$build_profile" == "store" ]]; then
     build_arguments+=( -Xswiftc -DMEDIAFETCH_STORE_PROFILE )
 fi
 # UNIVERSAL=1 builds one binary for Apple silicon and Intel (used for releases).
-product_dir="$scratch_path/release"
 if [[ "${UNIVERSAL:-0}" == "1" ]]; then
     build_arguments+=( --arch arm64 --arch x86_64 )
-    product_dir="$scratch_path/apple/Products/Release"
 fi
 swift build "${build_arguments[@]}"
+# Ask SwiftPM where it put the products: multi-arch builds moved from
+# apple/Products/Release to out/Products/Release in newer toolchains.
+product_dir="$(swift build "${build_arguments[@]}" --show-bin-path)"
 
 mkdir -p "$contents_dir/MacOS" "$contents_dir/Resources"
 rsync -a --delete "$product_dir/SooogoodMediaCatch" "$contents_dir/MacOS/SooogoodMediaCatch"
