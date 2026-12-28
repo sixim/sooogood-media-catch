@@ -31,6 +31,10 @@ curl -fsSL https://raw.githubusercontent.com/sixim/sooogood-media-catch/main/ins
 - **创作者工具箱** —— 硬件 ProRes Proxy / LT / 422、DNxHR、H.264 代理、HEVC、无损抽音轨、WAV、GIF，以及本机 whisper.cpp 转录。
 - **课程与播放列表** —— YouTube 播放列表、Udemy、B 站课堂按章节展开；受 DRM 保护的课时自动跳过。
 - **Torrent** —— 磁力链接和 `.torrent` 文件由本机私有的 Transmission 引擎下载，支持选文件、顺序下载和做种限制。
+- **网盘与直链** —— 百度、夸克、阿里、115、123、天翼、迅雷、UC、蓝奏、PikPak、Dropbox、Google Drive、OneDrive、MEGA、TeraBox 共 15 家。网盘账号经本机私有的 [OpenList](https://github.com/OpenListTeam/OpenList) 引擎接入（只监听本机，管理员密码在钥匙串），在应用里浏览网盘、勾选文件或整个文件夹下载。分享文字整段粘贴，提取码自动识别；百度、夸克等没有分享驱动的网盘，会打开分享页引导你先「保存到网盘」。
+- **下载管理器** —— 每个文件多线程分段下载，断点续传跨重启有效，链接过期自动换新、断线重试、限速、磁盘空间预检、从不覆盖，每个文件写入 SHA-256 清单。百度、夸克等对连接数敏感的网盘自动降低线程数。不绕过任何网盘的限速或付费机制。
+- **RSS 自动下载** —— 订阅种子站 / 字幕组的 RSS、Atom（含 nyaa / torrent 扩展），按包含、排除、正则、大小规则自动下载；同一集只下一次，新订阅不会一口气下完旧内容。
+- **自动抓取** —— 可选的剪贴板识别：复制网盘分享、文件直链、磁力或视频链接，顶部弹出「添加」。另有 Chrome / Firefox 扩展（`BrowserExtension/`）：右键发送、扫描整页链接、接管大文件下载，通过本机 `sooogood://` 交给应用，不传 Cookie，每次都先确认。
 - **AI agent（MCP）** —— `sooogood-mcp` 让 Claude Code、Hermes 等 agent 解析、入队、查询并发送到达芬奇；不开放任何删除操作。
 - **移动到…** —— 把已完成的素材包移到别的文件夹或磁盘；跨磁盘时先复制并按清单校验，通过后才删除原件。
 - **6 种语言** —— English、Français、Deutsch、日本語、한국어、中文。
@@ -43,9 +47,21 @@ curl -fsSL https://raw.githubusercontent.com/sixim/sooogood-media-catch/main/ins
 |---|---|
 | ![下载任务](images/downloads.png) | ![工具箱](images/toolbox.png) |
 
+| 网盘与直链：每个文件 8 线程 |
+|---|
+| ![网盘与直链](images/cloud-zh.png) |
+
 *截图为英文界面；应用跟随 macOS 语言，也可在「设置 › Language · 语言」中切换。*
 
 ## 宣发素材
+
+**v0.23 中英文套图**（3:4 小红书 / Instagram 五连图、16:9 微博 / X 横图、GitHub 社交预览图）和各平台文案在 [promo/v0.23](promo/v0.23/)：图片在 `out/`，文案见 [social-posts.md](promo/v0.23/social-posts.md)，用 `promo/v0.23/render.sh` 重新渲染。
+
+| | | | | |
+|---|---|---|---|---|
+| <img src="promo/v0.23/out/zh-01-cover-1080x1440@2x.png" width="150"> | <img src="promo/v0.23/out/zh-02-cloud-1080x1440@2x.png" width="150"> | <img src="promo/v0.23/out/zh-03-engine-1080x1440@2x.png" width="150"> | <img src="promo/v0.23/out/zh-04-auto-1080x1440@2x.png" width="150"> | <img src="promo/v0.23/out/zh-05-privacy-1080x1440@2x.png" width="150"> |
+
+此前版本的九宫格：
 
 9 张 1080×1080 英文宣传图，按顺序正好组成朋友圈 / 社交平台九宫格。文件在 [promo](promo/)，用 `python3 Scripts/build_promo.py` 重新生成。
 
@@ -67,7 +83,7 @@ brew install yt-dlp ffmpeg deno
 可选，只在使用对应功能时需要：
 
 ```bash
-brew install transmission-cli whisper-cpp
+brew install transmission-cli whisper-cpp openlist
 ```
 
 ## 编译与运行
@@ -99,6 +115,7 @@ claude mcp add sooogood -- "/path/to/Sooogood Media Catch.app/Contents/MacOS/soo
 - 音乐音质取决于你的账号。平台没有版权的歌会明确标出，也不绕过地区限制。
 - QQ 音乐需要用 QQ 号登录；下载引擎不支持微信登录。
 - 网站经常变化，请用 `brew upgrade yt-dlp` 保持 yt-dlp 为最新。
+- 网盘下载速度取决于你自己的会员等级；不绕过限速、验证码或付费机制，账号凭据只使用你从网盘官方取得的。
 
 **仅下载你拥有权利、已获许可，或平台明确允许保存的内容。**
 

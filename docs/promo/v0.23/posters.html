@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Sooogood Media Catch · posters</title>
+<style>
+  :root {
+    --canvas: #0A0C11; --surface: #141821; --elevated: #1B202C;
+    --text: #F5F7FA; --muted: #9BA4B5; --blue: #4B8DFF; --violet: #8067FF;
+    --teal: #32C7A0; --cloud: #5AA9FF; --line: rgba(255,255,255,.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--canvas); }
+  body { font-family: -apple-system, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+         color: var(--text); -webkit-font-smoothing: antialiased; overflow: hidden; }
+  body.zh { font-family: -apple-system, "PingFang SC", "SF Pro Display", sans-serif; }
+  .poster { position: relative; overflow: hidden; background:
+      radial-gradient(1200px 700px at 85% -10%, rgba(75,141,255,.22), transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, rgba(128,103,255,.18), transparent 60%),
+      radial-gradient(700px 500px at 110% 100%, rgba(50,199,160,.10), transparent 60%),
+      var(--canvas); }
+  .grain { position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 48px 48px; mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%); }
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .brand img { width: 64px; height: 64px; border-radius: 15px; }
+  .brand .name { font-size: 26px; font-weight: 700; letter-spacing: -.2px; }
+  .brand .ver { margin-left: 6px; font-size: 15px; font-weight: 600; color: var(--cloud);
+    border: 1px solid rgba(90,169,255,.4); border-radius: 999px; padding: 5px 12px; }
+  .eyebrow { font-size: 22px; font-weight: 600; letter-spacing: .5px; color: var(--cloud); }
+  h1 { font-weight: 800; letter-spacing: -1.5px; line-height: 1.08; white-space: pre-line; }
+  .zh h1 { letter-spacing: 0; line-height: 1.22; }
+  .grad { background: linear-gradient(92deg, #7FB2FF 0%, #A08CFF 45%, #5BE0BE 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--muted); line-height: 1.5; }
+  .shot { border-radius: 22px; overflow: hidden; border: 1px solid rgba(255,255,255,.12);
+    box-shadow: 0 50px 120px rgba(0,0,0,.65), 0 0 0 1px rgba(0,0,0,.6), 0 0 120px rgba(75,141,255,.18); }
+  .shot img { display: block; width: 100%; }
+  .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; padding: 0 0 40px 40px; margin-left: -40px !important;
+    -webkit-mask-image: linear-gradient(#000 78%, transparent 100%); }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { font-size: 19px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+    background: var(--elevated); border: 1px solid var(--line); color: var(--text); }
+  .foot { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 18px; }
+  .foot b { color: var(--text); font-weight: 600; }
+  .fine { color: #7D869A; font-size: 17px; line-height: 1.5; }
+  .card { background: linear-gradient(180deg, rgba(27,32,44,.92), rgba(20,24,33,.92));
+    border: 1px solid var(--line); border-radius: 26px; padding: 30px 32px; }
+  .card h3 { font-size: 30px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 14px; }
+  .card p { color: var(--muted); font-size: 21px; line-height: 1.5; }
+  .icon { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; font-size: 24px; flex: none; }
+  .stat { flex: 1; }
+  .stat .n { font-size: 68px; font-weight: 800; letter-spacing: -2px; line-height: 1; }
+  .stat .l { color: var(--muted); font-size: 21px; margin-top: 10px; line-height: 1.4; }
+  .check { display: flex; gap: 18px; align-items: flex-start; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  .check:last-child { border-bottom: 0; }
+  .check .tick { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center;
+    background: rgba(50,199,160,.14); color: var(--teal); font-size: 22px; font-weight: 800; }
+  .check .t { font-size: 27px; font-weight: 700; }
+  .check .d { color: var(--muted); font-size: 20px; margin-top: 4px; line-height: 1.45; }
+  .mono { font-family: "SF Mono", Menlo, monospace; }
+  .rss-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 20px;
+    padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .rss-row:last-child { border-bottom: 0; }
+  .tag { font-size: 16px; font-weight: 700; padding: 5px 11px; border-radius: 8px; white-space: nowrap; }
+  .ok { background: rgba(50,199,160,.16); color: var(--teal); }
+  .skip { background: rgba(155,164,181,.14); color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const lang = q.get('l') || 'zh', page = q.get('p') || 'cover';
+document.body.className = lang;
+const T = (zh, en) => lang === 'zh' ? zh : en;
+const shot = name => `shots/${lang}-${name}.png`;
+const logo = '../../../Resources/Assets.xcassets/AppIcon.appiconset/icon_256.png';
+const repo = 'github.com/sixim/sooogood-media-catch';
+const brand = `<div class="brand"><img src="${logo}"><span class="name">Sooogood Media Catch</span><span class="ver">v0.23</span></div>`;
+const foot = `<div class="foot"><span>${T('macOS 14+ · 开源 GPL-3.0', 'macOS 14+ · Open source, GPL-3.0')}</span><b>${repo}</b></div>`;
+const providers = T(
+  ['百度网盘','夸克','阿里云盘','115','123 云盘','天翼云盘','迅雷云盘','UC 网盘','蓝奏云','PikPak','Dropbox','Google Drive','OneDrive','MEGA','TeraBox'],
+  ['Baidu','Quark','Aliyun Drive','115','123pan','Tianyi','Thunder','UC Drive','Lanzou','PikPak','Dropbox','Google Drive','OneDrive','MEGA','TeraBox']);
+
+function portrait(inner) {
+  return `<div class="poster" style="width:1080px;height:1440px;padding:72px 72px 60px;display:flex;flex-direction:column;">
+    <div class="grain"></div>${inner}</div>`;
+}
+
+const pages = {
+  cover: () => portrait(`
+    ${brand}
+    <div style="margin-top:64px" class="eyebrow">${T('网盘 · 磁力 · 视频 · 自动抓取', 'CLOUD DRIVES · TORRENTS · VIDEO · AUTO-CAPTURE')}</div>
+    <h1 style="font-size:${T(84,80)}px;margin-top:18px">${T('想存的素材\n<span class="grad">一个 Mac 应用全接住</span>', 'Everything you save,\n<span class="grad">caught by one Mac app.</span>')}</h1>
+    <p class="sub" style="font-size:27px;margin-top:26px;max-width:880px">${T('15 家网盘账号直接下载，每个文件 8 线程、断点续传；磁力与 RSS 自动追更；复制链接或在浏览器右键，它就接住。全部在本机运行。',
+      '15 cloud drives, 8 connections per file with real resume, magnets and RSS auto-download, and one right-click from your browser. All running on your own Mac.')}</p>
+    <div class="stage" style="margin:56px -150px 0 0">
+      <div class="shot" style="width:1180px;transform:perspective(2200px) rotateY(-9deg) rotateX(3deg);transform-origin:left center">
+        <img src="${shot('cloud-queue')}"></div>
+    </div>
+    ${foot}`),
+
+  cloud: () => portrait(`
+    ${brand}
+    <div style="margin-top:60px" class="eyebrow">${T('网盘下载', 'CLOUD DRIVES')}</div>
+    <h1 style="font-size:${T(80,76)}px;margin-top:18px">${T('15 家网盘\n<span class="grad">不用再装 15 个客户端</span>', '15 cloud drives.\n<span class="grad">Zero drive apps to install.</span>')}</h1>
+    <p class="sub" style="font-size:26px;margin-top:24px">${T('登录一次，在应用里浏览自己的网盘，勾选文件或整个文件夹下载，目录结构原样保留。分享文字整段粘贴，提取码自动识别。',
+      'Sign in once, browse your drive inside the app, and download files or whole folders with their structure intact. Paste a whole share message and the access code is picked up for you.')}</p>
+    <div class="chips" style="margin-top:34px">${providers.map(p => `<span class="chip">${p}</span>`).join('')}</div>
+    <div class="stage" style="margin:48px -72px 0 0">
+      <div class="shot" style="width:1060px"><img src="${shot('accounts')}" style="margin-top:-40px"></div>
+    </div>
+    <p class="fine" style="margin:26px 0 18px">${T('网盘账号由开源引擎 OpenList 在本机接入（brew install openlist）。速度以你的会员等级为准，Sooogood 不绕过任何网盘的限速或付费机制。',
+      'Drive accounts connect through the open-source OpenList engine running locally (brew install openlist). Speed follows your own membership; Sooogood never bypasses a drive\'s limits or paid tiers.')}</p>
+    ${foot}`),
+
+  engine: () => portrait(`
+    ${brand}
+    <div style="margin-top:60px" class="eyebrow">${T('下载引擎', 'DOWNLOAD ENGINE')}</div>
+    <h1 style="font-size:${T(80,76)}px;margin-top:18px">${T('每个文件 8 线程\n<span class="grad">断了也能接着下</span>', '8 connections per file.\n<span class="grad">Resumes after anything.</span>')}</h1>
+    <div style="display:flex;gap:28px;margin-top:46px">
+      <div class="stat"><div class="n grad">8×</div><div class="l">${T('分段并行下载<br>每个文件', 'segments in parallel,<br>per file')}</div></div>
+      <div class="stat"><div class="n grad">↻</div><div class="l">${T('断点续传<br>退出、重启都不丢', 'resume across quits<br>and restarts')}</div></div>
+      <div class="stat"><div class="n grad">#</div><div class="l">${T('每个文件写入<br>SHA-256 清单', 'SHA-256 manifest<br>for every file')}</div></div>
+    </div>
+    <div class="stage" style="margin:52px -72px 0 -8px">
+      <div class="shot" style="width:1088px"><img src="${shot('cloud-queue')}" style="margin-top:-262px"></div>
+    </div>
+    <div class="chips" style="margin:28px 0 22px">${T(['链接过期自动换新','断线自动重试','磁盘空间预检','从不覆盖已有文件','可限速'],
+      ['Expired links refreshed','Auto-retry','Disk space check','Never overwrites','Speed limit']).map(p => `<span class="chip">${p}</span>`).join('')}</div>
+    ${foot}`),
+
+  auto: () => portrait(`
+    ${brand}
+    <div style="margin-top:60px" class="eyebrow">${T('自动抓取', 'AUTO-CAPTURE')}</div>
+    <h1 style="font-size:${T(80,70)}px;margin-top:18px">${T('订阅、复制、右键\n<span class="grad">剩下的交给它</span>', 'Subscribe. Copy. Right‑click.\n<span class="grad">It catches the rest.</span>')}</h1>
+    <div style="display:flex;flex-direction:column;gap:22px;margin-top:44px;flex:1">
+      <div class="card">
+        <h3><span class="icon" style="background:rgba(255,159,67,.16);color:#FFB067">◉</span>${T('RSS 订阅，自动追更', 'RSS feeds that download for you')}</h3>
+        <p>${T('包含 / 排除 / 正则 / 大小规则。同一集被不同字幕组重复发布，只下最先出现的那个；新订阅不会一口气下完旧内容。', 'Include, exclude, regex and size rules. When an episode is re-released in other versions, only the first one is fetched, and a new feed never floods you with its backlog.')}</p>
+        <div style="margin-top:18px;background:rgba(10,12,17,.6);border-radius:16px;padding:6px 20px">
+          <div class="rss-row"><span class="mono">Night Shift Docs - S01E12 [1080p]</span><span class="tag ok">${T('已下载', 'Downloaded')}</span></div>
+          <div class="rss-row"><span class="mono">Night Shift Docs - S01E11 [2160p]</span><span class="tag ok">${T('已下载', 'Downloaded')}</span></div>
+          <div class="rss-row"><span class="mono">Night Shift Docs - S01E11 [720p]</span><span class="tag skip">${T('同一集，跳过', 'Same episode, skipped')}</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="icon" style="background:rgba(90,169,255,.16);color:var(--cloud)">⌘C</span>${T('复制即识别', 'Copy, and it\'s offered')}</h3>
+        <p>${T('复制网盘分享、磁力或视频链接，顶部弹出「添加」。默认关闭，密码管理器复制的内容一律忽略。', 'Copy a share link, magnet or video link and an "Add" banner appears. Off by default, and anything copied from a password manager is ignored.')}</p>
+      </div>
+      <div class="card">
+        <h3><span class="icon" style="background:rgba(128,103,255,.18);color:#A896FF">⌥</span>${T('浏览器扩展', 'Browser extension')}</h3>
+        <p>${T('Chrome / Edge / Arc / Firefox：右键发送链接、扫描整页的网盘和磁力链接、接管大文件下载。不传 Cookie，添加前总会确认。', 'Chrome, Edge, Arc and Firefox: send links with a right-click, scan a page for every share and magnet, or take over large downloads. No cookies are sent, and the app always asks first.')}</p>
+      </div>
+    </div>
+    <div style="height:30px"></div>
+    ${foot}`),
+
+  privacy: () => portrait(`
+    ${brand}
+    <div style="margin-top:60px" class="eyebrow">${T('本地优先', 'LOCAL FIRST')}</div>
+    <h1 style="font-size:${T(84,78)}px;margin-top:18px">${T('你的账号\n<span class="grad">只留在你的 Mac 上</span>', 'Your accounts\n<span class="grad">stay on your Mac.</span>')}</h1>
+    <div class="card" style="margin-top:50px;padding:14px 36px;flex:1;display:flex;flex-direction:column;justify-content:space-around">
+      ${[
+        T(['引擎只听本机', '网盘引擎只监听 127.0.0.1，随机端口，不开 WebDAV / FTP / S3。'], ['The engine only listens locally', 'Bound to 127.0.0.1 on a random port, with WebDAV, FTP and S3 switched off.']),
+        T(['密码进钥匙串', '引擎管理员密码保存在 macOS 钥匙串，日志里的明文会被遮盖。'], ['Secrets live in the Keychain', 'The engine password is kept in the macOS Keychain and masked out of its logs.']),
+        T(['浏览器不传 Cookie', '扩展只传链接、来源页和文件名；网页无法静默触发下载。'], ['No cookies from your browser', 'The extension sends only the link, page and file name; a web page can never start a download silently.']),
+        T(['不绕过、不破解', '不绕过网盘限速或付费机制，不处理 DRM 内容。'], ['No bypassing, no cracking', 'Drive speed limits and paid tiers are respected, and DRM-protected content is refused.']),
+        T(['来源可追溯', '每个文件附 SHA-256 与来源清单，签名链接参数不落盘。'], ['Every file is traceable', 'Each download gets a SHA-256 and source manifest; signed-link secrets are stripped.']),
+        T(['开源可审计', 'GPL-3.0，所有代码公开在 GitHub。'], ['Open source', 'GPL-3.0, with every line on GitHub.']),
+      ].map(([t, d]) => `<div class="check"><span class="tick">✓</span><div><div class="t">${t}</div><div class="d">${d}</div></div></div>`).join('')}
+    </div>
+    <div style="height:40px"></div>
+    ${foot}`),
+
+  wide: () => `<div class="poster" style="width:1600px;height:900px;padding:72px 0 64px 80px;display:flex;gap:56px">
+    <div class="grain"></div>
+    <div style="width:640px;display:flex;flex-direction:column;flex:none">
+      ${brand}
+      <div style="margin-top:58px" class="eyebrow">${T('v0.23 新版本', 'NEW IN v0.23')}</div>
+      <h1 style="font-size:${T(60,56)}px;margin-top:16px">${T('网盘 · 磁力 · 视频\n<span class="grad">一个 Mac 应用全接住</span>', 'Drives, torrents, video.\n<span class="grad">One Mac app.</span>')}</h1>
+      <p class="sub" style="font-size:24px;margin-top:22px">${T('15 家网盘 · 每文件 8 线程 · 断点续传 · RSS 自动追更 · 浏览器一键发送 · 本机运行', '15 cloud drives · 8 connections per file · real resume · RSS auto-download · browser extension · runs locally')}</p>
+      <div style="flex:1"></div>
+      <div class="foot" style="flex-direction:column;align-items:flex-start;gap:8px"><b>${repo}</b><span>${T('macOS 14+ · 开源 GPL-3.0', 'macOS 14+ · Open source, GPL-3.0')}</span></div>
+    </div>
+    <div style="flex:1;position:relative">
+      <div class="shot" style="position:absolute;left:0;top:10px;width:1120px;transform:perspective(2400px) rotateY(-10deg);transform-origin:left center">
+        <img src="${shot('cloud-queue')}"></div>
+    </div></div>`,
+
+  social: () => `<div class="poster" style="width:1280px;height:640px;padding:60px 0 52px 68px;display:flex;gap:44px">
+    <div class="grain"></div>
+    <div style="width:540px;display:flex;flex-direction:column;flex:none">
+      ${brand}
+      <h1 style="font-size:${T(50,50)}px;margin-top:46px">${T('网盘 · 磁力 · 视频\n<span class="grad">一个 Mac 应用全接住</span>', 'Drives, torrents, video.\n<span class="grad">One Mac app.</span>')}</h1>
+      <p class="sub" style="font-size:20px;margin-top:18px">${T('15 家网盘 · 8 线程 · 断点续传 · RSS 追更 · 本机运行', '15 cloud drives · 8 connections · resume · RSS · browser extension · local-first')}</p>
+      <div style="flex:1"></div>
+      <div class="foot" style="font-size:16px"><span>${T('macOS 14+ · 开源 GPL-3.0', 'macOS 14+ · GPL-3.0')}</span></div>
+    </div>
+    <div style="flex:1;position:relative">
+      <div class="shot" style="position:absolute;left:0;top:0;width:900px"><img src="${shot('cloud-queue')}"></div>
+    </div></div>`,
+};
+document.getElementById('root').innerHTML = pages[page]();
+</script>
+</body>
+</html>

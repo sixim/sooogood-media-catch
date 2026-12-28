@@ -47,7 +47,19 @@ Other options: `--no-deps`, `--dir <folder>`, `--version vX.Y.Z`, `--open`. The 
 |---|---|
 | ![Downloads](docs/images/downloads.png) | ![Toolbox](docs/images/toolbox.png) |
 
+| Cloud & direct links: 8 connections per file |
+|---|
+| ![Cloud & direct links](docs/images/cloud.png) |
+
 ## Promo kit
+
+**v0.23 kit, Chinese and English:** five 3:4 cards for Instagram / Xiaohongshu, a 16:9 image for X / Weibo, a GitHub social preview, and ready-to-post copy for each platform. Files: [docs/promo/v0.23](docs/promo/v0.23/) (images in `out/`, copy in [social-posts.md](docs/promo/v0.23/social-posts.md)) · rebuild with `docs/promo/v0.23/render.sh`.
+
+| | | | | |
+|---|---|---|---|---|
+| <img src="docs/promo/v0.23/out/en-01-cover-1080x1440@2x.png" width="150"> | <img src="docs/promo/v0.23/out/en-02-cloud-1080x1440@2x.png" width="150"> | <img src="docs/promo/v0.23/out/en-03-engine-1080x1440@2x.png" width="150"> | <img src="docs/promo/v0.23/out/en-04-auto-1080x1440@2x.png" width="150"> | <img src="docs/promo/v0.23/out/en-05-privacy-1080x1440@2x.png" width="150"> |
+
+Earlier nine-card grid:
 
 Nine 1080×1080 cards for social posts (a 3×3 grid, in order). Files: [docs/promo](docs/promo/) · rebuild with `python3 Scripts/build_promo.py`.
 
