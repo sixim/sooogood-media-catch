@@ -285,7 +285,11 @@ struct CloudJobRow: View {
                 HStack(spacing: 14) {
                     Text(stateText)
                     Text(sizeText)
-                    if job.state == .downloading, job.bytesPerSecond > 0 {
+                    if job.state == .downloading, let until = job.waitingUntil, until > Date() {
+                        Label(String(localized: "服务器限流，\(Int(until.timeIntervalSinceNow.rounded(.up))) 秒后重试"),
+                              systemImage: "hourglass")
+                            .foregroundStyle(MediaFetchTheme.warning)
+                    } else if job.state == .downloading, job.bytesPerSecond > 0 {
                         Text(ByteCountFormatter.string(fromByteCount: Int64(job.bytesPerSecond), countStyle: .file) + "/s")
                         if job.connections > 0 { Text("\(job.connections) 线程") }
                         if let eta { Text(eta) }

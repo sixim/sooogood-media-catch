@@ -28,6 +28,8 @@ public struct CloudJob: Codable, Identifiable, Equatable, Sendable {
     public var total: Int64?
     public var bytesPerSecond: Double
     public var connections: Int
+    /// Set while the server throttles this download (429/503) and it waits.
+    public var waitingUntil: Date? = nil
     public var filePath: String?
     public var manifestPath: String?
     public var sha256: String?
@@ -434,6 +436,7 @@ public final class CloudService: ObservableObject {
             if let total = progress.total { job.total = total }
             job.bytesPerSecond = progress.bytesPerSecond
             job.connections = progress.connections
+            job.waitingUntil = progress.waitingUntil
         }
         if Date().timeIntervalSince(lastProgressSave) > 5 {
             lastProgressSave = Date()
@@ -444,6 +447,7 @@ public final class CloudService: ObservableObject {
     private func fail(_ id: UUID, _ error: Error) {
         update(id) { job in
             job.bytesPerSecond = 0
+            job.waitingUntil = nil
             switch error as? HTTPDownloadError {
             case .paused?: if job.state == .downloading { job.state = .paused }
             case .cancelled?: if job.state == .downloading { job.state = .cancelled }

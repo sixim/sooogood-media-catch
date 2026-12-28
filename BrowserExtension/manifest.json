@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Sooogood Media Catch",
-  "version": "0.23.0",
+  "version": "0.23.1",
   "description": "把链接、网盘分享、磁力链接和浏览器下载交给 Sooogood Media Catch（多线程、断点续传、SHA-256 清单）。",
   "default_locale": "zh_CN",
   "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },

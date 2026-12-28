@@ -14,6 +14,9 @@ final class MockFileServer: URLProtocol {
         var requiresFreshSignature = false
         /// The first N body requests stop after half of their bytes.
         var dropFirst = 0
+        /// The first N requests (probe included) answer 429; -1 = every request.
+        var throttleFirst = 0
+        var retryAfter: String?
         var requests: [String] = []
     }
 
@@ -41,6 +44,10 @@ final class MockFileServer: URLProtocol {
         Self.update(path) { $0.requests.append(range ?? "full") }
         guard let file = Self.file(path) else { return respond(404, [:], Data()) }
         if file.requiresFreshSignature && !(url.query ?? "").contains("sig=fresh") { return respond(403, [:], Data()) }
+        if file.throttleFirst != 0 {
+            Self.update(path) { if $0.throttleFirst > 0 { $0.throttleFirst -= 1 } }
+            return respond(429, file.retryAfter.map { ["Retry-After": $0] } ?? [:], Data())
+        }
         var headers = ["ETag": file.etag, "Content-Type": "application/octet-stream"]
         if let name = file.name { headers["Content-Disposition"] = "attachment; filename*=UTF-8''" + name.addingPercentEncoding(withAllowedCharacters: .alphanumerics)! }
         let ifRange = request.value(forHTTPHeaderField: "If-Range")
@@ -97,7 +104,107 @@ final class SegmentedDownloadTests: XCTestCase {
                                          connections: connections),
             configuration: MockFileServer.configuration, refreshLink: refresh)
         download.backoffUnit = 0.01
+        download.throttle = HostThrottle()
         return download
+    }
+
+    // MARK: Throttling (found downloading a real public file: 429 storms)
+
+    func testThrottledServerIsWaitedOutAndFileIsExact() async throws {
+        let data = payload(3_000_000)
+        MockFileServer.host("/busy.bin", .init(data: data, throttleFirst: 12, retryAfter: "0"))
+        let download = download("/busy.bin", connections: 8)
+        let file = try await download.start()
+        XCTAssertEqual(try Data(contentsOf: file), data)
+        let throttled = MockFileServer.file("/busy.bin")!.requests.count
+        XCTAssertGreaterThan(throttled, 12, "every throttled request is retried")
+    }
+
+    func testFinishedDownloadLeavesNoResumeFiles() async throws {
+        let data = payload(2_000_000)
+        MockFileServer.host("/clean.bin", .init(data: data))
+        let file = try await download("/clean.bin").start()
+        try await Task.sleep(nanoseconds: 600_000_000) // past one progress tick
+        let names = try FileManager.default.contentsOfDirectory(atPath: root.path)
+        XCTAssertEqual(names, [file.lastPathComponent], "found during the real test: the .json came back")
+    }
+
+    func testThrottleHalvesConnectionsAndRecovers() {
+        let throttle = HostThrottle()
+        let host = "files.test"
+        let expectation = expectation(description: "slots")
+        Task {
+            for _ in 0..<8 { try await throttle.acquire(host) }
+            throttle.throttled(host, retryAfter: 0, unit: 0.01)
+            throttle.throttled(host, retryAfter: 0, unit: 0.01) // same burst: counted once
+            XCTAssertEqual(throttle.limit(host), 4)
+            for _ in 0..<8 { throttle.release(host) }
+            throttle.succeeded(host, cap: 8)
+            XCTAssertEqual(throttle.limit(host), 5)
+            for _ in 0..<3 { throttle.succeeded(host, cap: 8) }
+            XCTAssertNil(throttle.limit(host), "back to unlimited at the cap")
+            expectation.fulfill()
+        }
+        wait(for: [expectation], timeout: 5)
+    }
+
+    func testPersistentThrottlingFailsWithAClearErrorAndKeepsBytes() async throws {
+        MockFileServer.host("/never.bin", .init(data: payload(500_000), throttleFirst: -1))
+        let download = download("/never.bin")
+        download.maxThrottleWait = 0.2
+        do {
+            _ = try await download.start()
+            XCTFail("should fail")
+        } catch let error as HTTPDownloadError {
+            XCTAssertEqual(error, .throttled(429), "not 'link expired' or 'connection dropped'")
+        }
+    }
+
+    func testConnectionsPerHostAreCappedAcrossDownloads() {
+        let throttle = HostThrottle(perHostCap: 3)
+        let done = expectation(description: "cap")
+        Task {
+            for _ in 0..<3 { try await throttle.acquire("h") }
+            let fourth = Task { try await throttle.acquire("h") }
+            try await Task.sleep(nanoseconds: 300_000_000)
+            XCTAssertEqual(throttle.peakActive("h"), 3, "the fourth waits")
+            throttle.release("h")
+            try await fourth.value
+            XCTAssertEqual(throttle.peakActive("h"), 3)
+            try await throttle.acquire("other") // other servers are not held up
+            done.fulfill()
+        }
+        wait(for: [done], timeout: 5)
+    }
+
+    func testRetryAfterSecondsAndHTTPDate() {
+        func response(_ value: String) -> HTTPURLResponse {
+            HTTPURLResponse(url: URL(string: "https://x.test")!, statusCode: 429, httpVersion: nil, headerFields: ["Retry-After": value])!
+        }
+        XCTAssertEqual(SegmentedDownload.retryAfter(response("7")), 7)
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "GMT")
+        formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
+        let later = SegmentedDownload.retryAfter(response(formatter.string(from: Date().addingTimeInterval(30))))!
+        XCTAssertEqual(later, 30, accuracy: 2)
+        XCTAssertNil(SegmentedDownload.retryAfter(HTTPURLResponse(url: URL(string: "https://x.test")!, statusCode: 429,
+                                                                  httpVersion: nil, headerFields: [:])!))
+    }
+
+    func testTwoDownloadsOnOneHostShareTheThrottle() async throws {
+        let a = payload(1_500_000), b = Data(payload(1_500_000).reversed())
+        MockFileServer.host("/a.bin", .init(data: a, throttleFirst: 6, retryAfter: "0"))
+        MockFileServer.host("/b.bin", .init(data: b))
+        let shared = HostThrottle()
+        let first = download("/a.bin"), second = download("/b.bin")
+        first.throttle = shared
+        second.throttle = shared
+        async let fileA = first.start()
+        async let fileB = second.start()
+        let (urlA, urlB) = try await (fileA, fileB)
+        XCTAssertEqual(try Data(contentsOf: urlA), a)
+        XCTAssertEqual(try Data(contentsOf: urlB), b)
     }
 
     func testSplitsIntoRangesAndReassemblesExactly() async throws {

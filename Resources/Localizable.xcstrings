@@ -20332,6 +20332,74 @@
         }
       }
     },
+    "服务器持续限流（HTTP %lld），等待 15 分钟仍未恢复。已下载的部分都保留着，稍后点「继续」会从断点接着下。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server hat 15 Minuten lang gedrosselt (HTTP %lld). Alles bisher Geladene bleibt erhalten; klicke später auf „Fortsetzen“, um dort weiterzumachen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server kept throttling (HTTP %lld) for 15 minutes. Everything downloaded so far is kept; click Resume later to continue from where it stopped."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur a limité le débit (HTTP %lld) pendant 15 minutes. Tout ce qui a été téléchargé est conservé ; cliquez plus tard sur Reprendre pour continuer là où il s’est arrêté."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバーが 15 分間スロットリングを続けました（HTTP %lld）。ダウンロード済みの部分は保持されています。後で「再開」を押すと続きから再開します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버가 15분 동안 속도 제한을 계속했습니다(HTTP %lld). 지금까지 받은 부분은 유지되며, 나중에 '계속'을 누르면 중단된 곳부터 이어받습니다."
+          }
+        }
+      }
+    },
+    "服务器限流，%lld 秒后重试": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server drosselt, neuer Versuch in %lld s"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server throttling, retrying in %lld s"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveur limité, nouvel essai dans %lld s"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバーが制限中、%lld 秒後に再試行"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버 속도 제한, %lld초 후 재시도"
+          }
+        }
+      }
+    },
     "服务器返回 HTTP %lld": {
       "localizations": {
         "de": {

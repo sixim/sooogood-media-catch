@@ -29,6 +29,8 @@ public struct HTTPDownloadProgress: Sendable, Equatable {
     public var total: Int64?
     public var bytesPerSecond: Double
     public var connections: Int
+    /// Set while the server is throttling (429/503) and every connection waits.
+    public var waitingUntil: Date? = nil
 
     public var fraction: Double { total.map { $0 > 0 ? min(1, Double(received) / Double($0)) : 0 } ?? 0 }
     public var etaSeconds: Double? {
@@ -47,6 +49,8 @@ public enum HTTPDownloadError: LocalizedError, Equatable {
     case cancelled
     case paused
     case transport(String)
+    /// The server kept answering 429/503 for longer than the download waits.
+    case throttled(Int)
 
     public var errorDescription: String? {
         switch self {
@@ -60,6 +64,8 @@ public enum HTTPDownloadError: LocalizedError, Equatable {
         case .cancelled: return String(localized: "已取消")
         case .paused: return String(localized: "已暂停")
         case .transport(let message): return message
+        case .throttled(let code):
+            return String(localized: "服务器持续限流（HTTP \(code)），等待 15 分钟仍未恢复。已下载的部分都保留着，稍后点「继续」会从断点接着下。")
         }
     }
 }
@@ -101,6 +107,11 @@ public final class SegmentedDownload: @unchecked Sendable {
 
     public static let partExtension = "sooogood-part"
     static let maxAttemptsPerSegment = 6
+    /// How long a download keeps waiting out a throttling server before it fails.
+    var maxThrottleWait: TimeInterval = 15 * 60
+    /// Shared by every download of the process; tests use their own.
+    var throttle = HostThrottle.shared
+    private var host: String { lock.withLock { request.url.host ?? "" } }
 
     private var request: HTTPDownloadRequest
     private let configuration: URLSessionConfiguration
@@ -198,8 +209,10 @@ public final class SegmentedDownload: @unchecked Sendable {
                 guard let self, let snapshot = self.lock.withLock({ self.state }) else { continue }
                 let received = snapshot.segments.reduce(0) { $0 + $1.received }
                 let active = snapshot.segments.filter { !$0.isDone }.count
+                let waiting = self.throttle.waitingUntil(self.host)
                 progress(HTTPDownloadProgress(received: received, total: snapshot.total,
-                                              bytesPerSecond: meter.record(received), connections: max(1, active)))
+                                              bytesPerSecond: meter.record(received),
+                                              connections: waiting == nil ? max(1, active) : 0, waitingUntil: waiting))
                 try? self.saveState()
             }
         }
@@ -222,6 +235,10 @@ public final class SegmentedDownload: @unchecked Sendable {
         if let total = finished.total, size != total { throw HTTPDownloadError.incomplete(expected: total, actual: size) }
         let final = Self.availableName(finished.fileName, in: request.destinationDirectory)
         try FileManager.default.moveItem(at: partURL, to: final)
+        // Finished: forget the state first, or the deferred save writes the
+        // resume file back next to the finished download.
+        lock.withLock { self.state = nil }
+        reporter.cancel()
         try? FileManager.default.removeItem(at: stateFile(for: finished.fileName))
         let received = finished.total ?? size
         progress(HTTPDownloadProgress(received: received, total: received, bytesPerSecond: 0, connections: 0))
@@ -254,13 +271,36 @@ public final class SegmentedDownload: @unchecked Sendable {
     struct Probe { var total: Int64?; var acceptsRanges: Bool; var validator: String?; var fileName: String? }
 
     private func probe(session: URLSession) async throws -> Probe {
-        for attempt in 0..<3 {
+        var attempt = 0
+        var throttledSince: Date?
+        while true {
             var urlRequest = makeRequest()
             urlRequest.setValue("bytes=0-0", forHTTPHeaderField: "Range")
             do {
-                let (bytes, response) = try await session.bytes(for: urlRequest)
-                bytes.task.cancel()
-                guard let http = response as? HTTPURLResponse else { throw HTTPDownloadError.transport(String(localized: "不是 HTTP 响应")) }
+                try await throttle.acquire(host)
+                let response: URLResponse
+                do {
+                    let (bytes, received) = try await session.bytes(for: urlRequest)
+                    bytes.task.cancel()
+                    response = received
+                } catch {
+                    throttle.release(host)
+                    throw error
+                }
+                guard let http = response as? HTTPURLResponse else {
+                    throttle.release(host)
+                    throw HTTPDownloadError.transport(String(localized: "不是 HTTP 响应"))
+                }
+                if http.statusCode == 429 || http.statusCode == 503 {
+                    throttle.throttled(host, retryAfter: Self.retryAfter(http), unit: backoffUnit)
+                    throttle.release(host)
+                    let since = throttledSince ?? Date()
+                    throttledSince = since
+                    if Date().timeIntervalSince(since) > maxThrottleWait { throw HTTPDownloadError.throttled(http.statusCode) }
+                    continue
+                }
+                throttle.release(host)
+                attempt += 1
                 switch http.statusCode {
                 case 206:
                     let total = (http.value(forHTTPHeaderField: "Content-Range")?.split(separator: "/").last).flatMap { Int64($0) }
@@ -269,8 +309,10 @@ public final class SegmentedDownload: @unchecked Sendable {
                     let length = http.expectedContentLength
                     return Probe(total: length > 0 ? length : nil, acceptsRanges: false, validator: Self.validator(http), fileName: Self.fileName(from: http))
                 case 403, 410:
+                    if attempt >= 3 { throw HTTPDownloadError.linkExpired }
                     try await refresh()
-                case 429, 500...599:
+                case 500...599:
+                    if attempt >= 3 { throw HTTPDownloadError.httpStatus(http.statusCode) }
                     try await Task.sleep(nanoseconds: UInt64(backoffUnit * Double(1 << attempt) * 1_000_000_000))
                 default:
                     throw HTTPDownloadError.httpStatus(http.statusCode)
@@ -279,11 +321,23 @@ public final class SegmentedDownload: @unchecked Sendable {
                 throw error
             } catch {
                 if let stopped { throw stopped }
-                if attempt == 2 { throw HTTPDownloadError.transport(error.localizedDescription) }
+                if error is CancellationError { throw HTTPDownloadError.cancelled }
+                attempt += 1
+                if attempt >= 3 { throw HTTPDownloadError.transport(error.localizedDescription) }
                 try await Task.sleep(nanoseconds: UInt64(backoffUnit * Double(1 << attempt) * 1_000_000_000))
             }
         }
-        throw HTTPDownloadError.linkExpired
+    }
+
+    /// `Retry-After` in seconds or as an HTTP date.
+    static func retryAfter(_ response: HTTPURLResponse) -> TimeInterval? {
+        guard let value = response.value(forHTTPHeaderField: "Retry-After")?.trimmingCharacters(in: .whitespaces) else { return nil }
+        if let seconds = TimeInterval(value) { return max(0, seconds) }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "GMT")
+        formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
+        return formatter.date(from: value).map { max(0, $0.timeIntervalSinceNow) }
     }
 
     private func refresh() async throws {
@@ -299,6 +353,7 @@ public final class SegmentedDownload: @unchecked Sendable {
 
     private func runSegment(_ index: Int, session: URLSession, partURL: URL) async throws {
         var failures = 0
+        var throttledSince: Date?
         while true {
             if let stopped { throw stopped }
             guard let snapshot = lock.withLock({ self.state }) else { return }
@@ -316,9 +371,25 @@ public final class SegmentedDownload: @unchecked Sendable {
                                            truncate: !snapshot.acceptsRanges, limiter: limiter) { [weak self] count in
                 self?.lock.withLock { self?.state?.segments[index].received += count }
             }
+            let host = self.host
+            try await throttle.acquire(host)
             let outcome = await writer.run(urlRequest, session: session, expectRange: snapshot.acceptsRanges)
+            if case .status(let code, let retryAfter) = outcome, code == 429 || code == 503 {
+                // Throttling is not a broken connection: every connection to this
+                // host backs off together, with fewer of them, for as long as the
+                // server asks. It only fails after waiting `maxThrottleWait`.
+                throttle.throttled(host, retryAfter: retryAfter, unit: backoffUnit)
+                throttle.release(host)
+                let since = throttledSince ?? Date()
+                throttledSince = since
+                if Date().timeIntervalSince(since) > maxThrottleWait { throw HTTPDownloadError.throttled(code) }
+                continue
+            }
+            throttle.release(host)
+            throttledSince = nil
             switch outcome {
             case .finished:
+                throttle.succeeded(host, cap: request.connections)
                 if snapshot.total == nil {
                     // Unknown length: the stream's end is the file's end.
                     lock.withLock {
@@ -327,17 +398,17 @@ public final class SegmentedDownload: @unchecked Sendable {
                 }
                 if let current = lock.withLock({ self.state?.segments[index] }), snapshot.total == nil || current.isDone { return }
                 failures += 1 // connection closed early: continue from where it stopped
-            case .status(let code) where code == 200 && snapshot.acceptsRanges:
+            case .status(let code, _) where code == 200 && snapshot.acceptsRanges:
                 // If-Range failed: the file changed, so the bytes we have are stale.
                 throw HTTPDownloadError.changedOnServer
-            case .status(let code) where code == 403 || code == 410:
+            case .status(let code, _) where code == 403 || code == 410:
                 try await refresh()
                 failures += 1
-            case .status(let code) where code == 416:
+            case .status(let code, _) where code == 416:
                 return
-            case .status(let code) where code == 429 || (500...599).contains(code):
+            case .status(let code, _) where (500...599).contains(code):
                 failures += 1
-            case .status(let code):
+            case .status(let code, _):
                 throw HTTPDownloadError.httpStatus(code)
             case .failed(let message):
                 if let stopped { throw stopped }
@@ -446,7 +517,7 @@ public final class SegmentedDownload: @unchecked Sendable {
 
 /// Streams one HTTP response body into the part file at `offset`.
 final class SegmentWriter: NSObject, URLSessionDataDelegate, @unchecked Sendable {
-    enum Outcome: Equatable { case finished, status(Int), failed(String) }
+    enum Outcome: Equatable { case finished, status(Int, retryAfter: TimeInterval?), failed(String) }
 
     private let handle: FileHandle
     private let onBytes: (Int64) -> Void
@@ -483,7 +554,7 @@ final class SegmentWriter: NSObject, URLSessionDataDelegate, @unchecked Sendable
         if ok {
             completionHandler(.allow)
         } else {
-            outcome = .status(code)
+            outcome = .status(code, retryAfter: (response as? HTTPURLResponse).flatMap(SegmentedDownload.retryAfter))
             completionHandler(.cancel)
         }
     }
@@ -509,6 +580,89 @@ final class SegmentWriter: NSObject, URLSessionDataDelegate, @unchecked Sendable
         continuation?.resume(returning: result)
         continuation = nil
     }
+}
+
+/// Per-host connection budget shared by every download in the process: a
+/// server throttles a client, not a file. A 429/503 burst halves the host's
+/// concurrent connections and holds them all until `Retry-After` (or a
+/// growing backoff); each segment that then succeeds gives one back.
+final class HostThrottle: @unchecked Sendable {
+    static let shared = HostThrottle()
+
+    /// Connections to one server across all downloads. Two files at 8 each
+    /// were enough for a public mirror to answer 429 and then drop the IP.
+    let perHostCap: Int
+
+    init(perHostCap: Int = 8) { self.perHostCap = max(1, perHostCap) }
+
+    private struct Entry {
+        var limit: Int?
+        var active = 0
+        var notBefore = Date.distantPast
+        var lastStrike = Date.distantPast
+        var strikes = 0
+    }
+
+    private let lock = NSLock()
+    private var hosts: [String: Entry] = [:]
+
+    /// Waits until the host accepts another connection.
+    func acquire(_ host: String) async throws {
+        while true {
+            try Task.checkCancellation()
+            let wait: TimeInterval = lock.withLock {
+                var entry = hosts[host] ?? Entry()
+                let now = Date()
+                if now < entry.notBefore { return entry.notBefore.timeIntervalSince(now) }
+                if entry.active >= min(entry.limit ?? perHostCap, perHostCap) { return 0.2 }
+                entry.active += 1
+                hosts[host] = entry
+                return 0
+            }
+            if wait <= 0 { return }
+            try await Task.sleep(nanoseconds: UInt64(min(wait, 1) * 1_000_000_000))
+        }
+    }
+
+    func release(_ host: String) {
+        lock.withLock {
+            guard var entry = hosts[host] else { return }
+            entry.active = max(0, entry.active - 1)
+            hosts[host] = entry
+        }
+    }
+
+    /// Called while the throttled connection still counts as active.
+    func throttled(_ host: String, retryAfter: TimeInterval?, unit: TimeInterval) {
+        lock.withLock {
+            var entry = hosts[host] ?? Entry()
+            let now = Date()
+            // One burst answers every open connection at once: count it once.
+            guard now >= entry.notBefore, now.timeIntervalSince(entry.lastStrike) > 1 else { return }
+            entry.lastStrike = now
+            entry.strikes += 1
+            entry.limit = max(1, min(entry.limit ?? Int.max, max(1, entry.active)) / 2)
+            let backoff = unit * min(60, pow(2, Double(entry.strikes)))
+            entry.notBefore = now.addingTimeInterval(min(300, retryAfter ?? backoff))
+            hosts[host] = entry
+        }
+    }
+
+    func succeeded(_ host: String, cap: Int) {
+        lock.withLock {
+            guard var entry = hosts[host] else { return }
+            entry.strikes = 0
+            if let limit = entry.limit { entry.limit = limit + 1 >= cap ? nil : limit + 1 }
+            hosts[host] = entry
+        }
+    }
+
+    func waitingUntil(_ host: String) -> Date? {
+        lock.withLock { hosts[host].flatMap { $0.notBefore > Date() ? $0.notBefore : nil } }
+    }
+
+    func limit(_ host: String) -> Int? { lock.withLock { hosts[host]?.limit } }
+    func peakActive(_ host: String) -> Int { lock.withLock { hosts[host]?.active ?? 0 } }
 }
 
 /// Token bucket shared by the connections of one download. Blocks the

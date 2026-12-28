@@ -329,6 +329,7 @@ final class AgentControlBridge: ControlHandler, @unchecked Sendable {
             return .object(summary)
         }
         if let job = toolJob(id) { return toolSummary(job) }
+        if let job = cloudJob(id) { return cloudSummary(job) }
         throw ControlError.notFound(String(localized: "没有找到任务 \(id)"))
     }
 
@@ -393,6 +394,14 @@ final class AgentControlBridge: ControlHandler, @unchecked Sendable {
         if let path = job.filePath { summary["file"] = .string(path) }
         if let hash = job.sha256 { summary["sha256"] = .string(hash) }
         if let error = job.error { summary["error"] = .string(error) }
+        if job.state == .downloading {
+            summary["bytes_per_second"] = .number(job.bytesPerSecond.rounded())
+            // Segments waiting on a silent server are not connections.
+            summary["connections"] = .number(Double(job.bytesPerSecond > 0 ? job.connections : 0))
+            if let until = job.waitingUntil, until > Date() {
+                summary["throttled_retry_in_seconds"] = .number(until.timeIntervalSinceNow.rounded(.up))
+            }
+        }
         return .object(summary)
     }
 
