@@ -12,6 +12,9 @@ public struct HTTPDownloadRequest: Sendable, Equatable {
     public var connections: Int
     /// 0 = unlimited.
     public var maxBytesPerSecond: Int64
+    /// The caller knows the real name (a drive file): use it over whatever
+    /// the server's URL or headers say.
+    public var nameIsKnown = false
 
     public init(url: URL, headers: [String: String] = [:], destinationDirectory: URL, suggestedName: String? = nil,
                 connections: Int = 8, maxBytesPerSecond: Int64 = 0) {
@@ -31,6 +34,11 @@ public struct HTTPDownloadProgress: Sendable, Equatable {
     public var connections: Int
     /// Set while the server is throttling (429/503) and every connection waits.
     public var waitingUntil: Date? = nil
+    /// Bytes from the start of the file that are already on disk without a
+    /// gap: what a player can read while the rest still downloads.
+    public var contiguous: Int64 = 0
+    /// The growing partial file, once its name is known.
+    public var partFile: URL? = nil
 
     public var fraction: Double { total.map { $0 > 0 ? min(1, Double(received) / Double($0)) : 0 } ?? 0 }
     public var etaSeconds: Double? {
@@ -88,6 +96,23 @@ struct SegmentedDownloadState: Codable, Equatable {
     var validator: String?
     var segments: [Segment]
 
+    /// Bytes at the start of the file that have arrived without a gap.
+    var contiguousBytes: Int64 {
+        var bytes: Int64 = 0
+        for segment in segments.sorted(by: { $0.start < $1.start }) {
+            guard segment.start == bytes else { break }
+            bytes += min(segment.received, segment.end - segment.start + 1)
+            if !segment.isDone { break }
+        }
+        return bytes
+    }
+
+    /// One segment per connection. The first one runs from byte 0 straight
+    /// through, so a player can start on the file early. When a connection
+    /// finishes, it takes over the back half of the largest segment still
+    /// running (see `claimWork`), so a slow connection holds nobody up and the
+    /// server sees few requests (many short ones get 429 from mirrors that
+    /// limit requests per second).
     static func plan(total: Int64, connections: Int, minimumSegment: Int64 = 1 << 20) -> [Segment] {
         let count = Int(max(1, min(Int64(connections), total / minimumSegment)))
         let size = total / Int64(count)
@@ -122,6 +147,8 @@ public final class SegmentedDownload: @unchecked Sendable {
     private var stopReason: HTTPDownloadError?
     private var work: Task<URL, Error>?
     private var limiter: RateLimiter?
+    private var pendingSegments: [Int] = []
+    private var claimedSegments: Set<Int> = []
     /// Retry pacing; tests shorten it.
     var backoffUnit: TimeInterval = 1
 
@@ -212,7 +239,8 @@ public final class SegmentedDownload: @unchecked Sendable {
                 let waiting = self.throttle.waitingUntil(self.host)
                 progress(HTTPDownloadProgress(received: received, total: snapshot.total,
                                               bytesPerSecond: meter.record(received),
-                                              connections: waiting == nil ? max(1, active) : 0, waitingUntil: waiting))
+                                              connections: waiting == nil ? max(1, min(active, self.request.connections)) : 0,
+                                              waitingUntil: waiting, contiguous: snapshot.contiguousBytes, partFile: partURL))
                 try? self.saveState()
             }
         }
@@ -222,9 +250,22 @@ public final class SegmentedDownload: @unchecked Sendable {
             try? saveState()
         }
 
+        // `connections` workers take the pending segments front to back, then
+        // split the largest running one.
+        let pending = state.segments.indices.filter { !state.segments[$0].isDone || state.total == nil }
+        lock.withLock {
+            self.pendingSegments = pending
+            self.claimedSegments = []
+        }
+        let workers = max(1, request.connections)
         try await withThrowingTaskGroup(of: Void.self) { group in
-            for index in state.segments.indices where !state.segments[index].isDone || state.total == nil {
-                group.addTask { try await self.runSegment(index, session: session, partURL: partURL) }
+            for _ in 0..<workers {
+                group.addTask {
+                    while let index = self.claimWork() {
+                        try await self.runSegment(index, session: session, partURL: partURL)
+                        self.lock.withLock { _ = self.claimedSegments.remove(index) }
+                    }
+                }
             }
             try await group.waitForAll()
         }
@@ -249,7 +290,8 @@ public final class SegmentedDownload: @unchecked Sendable {
 
     private func prepareState(session: URLSession) async throws -> SegmentedDownloadState {
         let probe = try await probe(session: session)
-        let fileName = Self.sanitized(probe.fileName ?? request.suggestedName ?? request.url.lastPathComponent)
+        let named = request.nameIsKnown ? request.suggestedName ?? probe.fileName : probe.fileName ?? request.suggestedName
+        let fileName = Self.sanitized(named ?? request.url.lastPathComponent)
         if let saved = loadState(for: fileName), saved.sourceURL == request.url.absoluteString || saved.fileName == fileName,
            saved.total == probe.total, saved.acceptsRanges, probe.acceptsRanges,
            saved.validator == nil || probe.validator == nil || saved.validator == probe.validator {
@@ -367,8 +409,17 @@ public final class SegmentedDownload: @unchecked Sendable {
             } else {
                 lock.withLock { self.state?.segments[index].received = 0 }
             }
-            let writer = try SegmentWriter(file: partURL, offset: snapshot.acceptsRanges ? segment.nextByte : 0,
-                                           truncate: !snapshot.acceptsRanges, limiter: limiter) { [weak self] count in
+            let ranged = snapshot.acceptsRanges
+            let writer = try SegmentWriter(file: partURL, offset: ranged ? segment.nextByte : 0,
+                                           truncate: !ranged, limiter: limiter, room: { [weak self] in
+                // The segment may have been split while this request runs:
+                // stop at its current end.
+                guard ranged, let self else { return Int64.max }
+                return self.lock.withLock {
+                    guard let current = self.state?.segments[index] else { return 0 }
+                    return max(0, current.end - current.nextByte + 1)
+                }
+            }) { [weak self] count in
                 self?.lock.withLock { self?.state?.segments[index].received += count }
             }
             let host = self.host
@@ -419,6 +470,37 @@ public final class SegmentedDownload: @unchecked Sendable {
             if failures > 0 {
                 try await Task.sleep(nanoseconds: UInt64(backoffUnit * min(30, Double(1 << min(failures, 5))) * 1_000_000_000))
             }
+        }
+    }
+
+    /// Smallest piece worth a new request when splitting a running segment:
+    /// every split is one more request, and mirrors count requests.
+    var minimumSteal: Int64 = 16 << 20
+
+    /// The next segment for an idle connection: a pending one, or else the
+    /// back half of the running segment with the most bytes left.
+    func claimWork() -> Int? {
+        lock.withLock {
+            if !pendingSegments.isEmpty {
+                let index = pendingSegments.removeFirst()
+                claimedSegments.insert(index)
+                return index
+            }
+            guard var state, state.acceptsRanges, state.total != nil else { return nil }
+            // A throttled server wants fewer connections, not more requests.
+            let host = request.url.host ?? ""
+            guard throttle.limit(host) == nil, throttle.waitingUntil(host) == nil else { return nil }
+            func remaining(_ index: Int) -> Int64 { state.segments[index].end - state.segments[index].nextByte + 1 }
+            guard let victim = claimedSegments.filter({ !state.segments[$0].isDone }).max(by: { remaining($0) < remaining($1) }),
+                  remaining(victim) >= 2 * minimumSteal else { return nil }
+            let segment = state.segments[victim]
+            let middle = segment.nextByte + remaining(victim) / 2
+            state.segments[victim].end = middle - 1
+            state.segments.append(.init(start: middle, end: segment.end, received: 0))
+            self.state = state
+            let index = state.segments.count - 1
+            claimedSegments.insert(index)
+            return index
         }
     }
 
@@ -521,13 +603,17 @@ final class SegmentWriter: NSObject, URLSessionDataDelegate, @unchecked Sendable
 
     private let handle: FileHandle
     private let onBytes: (Int64) -> Void
+    private let room: () -> Int64
     private let limiter: RateLimiter?
+    private var trimmed = false
     private var continuation: CheckedContinuation<Outcome, Never>?
     private var expectRange = false
     private var outcome: Outcome?
     private var writeError: String?
 
-    init(file: URL, offset: Int64, truncate: Bool, limiter: RateLimiter?, onBytes: @escaping (Int64) -> Void) throws {
+    init(file: URL, offset: Int64, truncate: Bool, limiter: RateLimiter?, room: @escaping () -> Int64 = { .max },
+         onBytes: @escaping (Int64) -> Void) throws {
+        self.room = room
         handle = try FileHandle(forWritingTo: file)
         if truncate { try handle.truncate(atOffset: 0) }
         try handle.seek(toOffset: UInt64(offset))
@@ -560,10 +646,19 @@ final class SegmentWriter: NSObject, URLSessionDataDelegate, @unchecked Sendable
     }
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-        limiter?.consume(Int64(data.count))
+        guard !trimmed else { return }
+        let allowed = Int(min(Int64(data.count), room()))
+        limiter?.consume(Int64(allowed))
         do {
-            try handle.write(contentsOf: data)
-            onBytes(Int64(data.count))
+            if allowed > 0 {
+                try handle.write(contentsOf: allowed == data.count ? data : data.prefix(allowed))
+                onBytes(Int64(allowed))
+            }
+            if allowed < data.count {
+                // The rest belongs to a connection that took over this segment's tail.
+                trimmed = true
+                dataTask.cancel()
+            }
         } catch {
             writeError = error.localizedDescription
             dataTask.cancel()
@@ -574,6 +669,7 @@ final class SegmentWriter: NSObject, URLSessionDataDelegate, @unchecked Sendable
         try? handle.synchronize()
         let result: Outcome
         if let outcome { result = outcome }
+        else if trimmed { result = .finished }
         else if let writeError { result = .failed(writeError) }
         else if let error { result = .failed(error.localizedDescription) }
         else { result = .finished }

@@ -17,6 +17,9 @@ final class MockFileServer: URLProtocol {
         /// The first N requests (probe included) answer 429; -1 = every request.
         var throttleFirst = 0
         var retryAfter: String?
+        /// The first `failCount` requests answer `failStatus`.
+        var failStatus = 0
+        var failCount = 0
         var requests: [String] = []
     }
 
@@ -44,6 +47,10 @@ final class MockFileServer: URLProtocol {
         Self.update(path) { $0.requests.append(range ?? "full") }
         guard let file = Self.file(path) else { return respond(404, [:], Data()) }
         if file.requiresFreshSignature && !(url.query ?? "").contains("sig=fresh") { return respond(403, [:], Data()) }
+        if file.failCount > 0 {
+            Self.update(path) { $0.failCount -= 1 }
+            return respond(file.failStatus, [:], Data())
+        }
         if file.throttleFirst != 0 {
             Self.update(path) { if $0.throttleFirst > 0 { $0.throttleFirst -= 1 } }
             return respond(429, file.retryAfter.map { ["Retry-After": $0] } ?? [:], Data())

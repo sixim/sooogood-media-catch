@@ -20400,6 +20400,788 @@
         }
       }
     },
+    "免转存没有成功（%@），改为保存到自己网盘再下载": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download ohne Speichern nicht möglich (%@); stattdessen in dein eigenes Laufwerk speichern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't download without saving (%@); saving to your own drive instead"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement sans enregistrement impossible (%@) ; enregistrement dans votre propre espace à la place"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存なしのダウンロードに失敗しました（%@）。自分のドライブに保存してからダウンロードします"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장 없이 다운로드하지 못했습니다(%@). 대신 내 드라이브에 저장한 후 다운로드합니다"
+          }
+        }
+      }
+    },
+    "图片里没有找到二维码": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein QR-Code im Bild gefunden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No QR code found in the image"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun QR code trouvé dans l'image"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画像に QR コードが見つかりません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미지에서 QR 코드를 찾지 못했습니다"
+          }
+        }
+      }
+    },
+    "在上方登录（账号密码，或用手机 App 扫页面上的二维码）": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oben anmelden (Passwort oder QR-Code der Seite mit der Handy-App scannen)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in above (password, or scan the page's QR code with the phone app)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous ci-dessus (mot de passe, ou scannez le QR code de la page avec l'app mobile)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上でログインしてください（パスワード、またはページの QR コードをスマホアプリでスキャン）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위에서 로그인하세요(비밀번호 또는 휴대폰 앱으로 페이지의 QR 코드 스캔)"
+          }
+        }
+      }
+    },
+    "在应用内登录%@…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In der App bei %@ anmelden…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to %@ in the app…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter à %@ dans l'app…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリ内で %@ にログイン…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱에서 %@ 로그인…"
+          }
+        }
+      }
+    },
+    "官网页面": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offizielle Seite"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Official page"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page officielle"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公式ページ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공식 페이지"
+          }
+        }
+      }
+    },
+    "导出直链": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Links exportieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export links"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter les liens"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直リンクを書き出す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "직링크 내보내기"
+          }
+        }
+      }
+    },
+    "已登录，可以保存": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angemeldet, bereit zum Speichern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signed in, ready to save"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecté, prêt à enregistrer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログイン済み、保存できます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인됨, 저장할 수 있습니다"
+          }
+        }
+      }
+    },
+    "把选中文件的下载直链导出给 curl、aria2c 等工具。链接有时效，导出后请尽快使用；文件里可能含登录 Cookie，不要分享。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download-Links der ausgewählten Dateien für curl, aria2c usw. exportieren. Links laufen ab, also bald verwenden; die Datei kann dein Login-Cookie enthalten, nicht weitergeben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export download links of the selected files for curl, aria2c and similar tools. Links expire, so use them soon; the file may contain your sign-in cookie, so don't share it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter les liens des fichiers sélectionnés pour curl, aria2c, etc. Les liens expirent : utilisez-les vite ; le fichier peut contenir votre cookie de connexion, ne le partagez pas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択したファイルの直リンクを curl や aria2c 用に書き出します。リンクには期限があるので早めに使ってください。ログイン Cookie を含む場合があるので共有しないでください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택한 파일의 다운로드 링크를 curl, aria2c 등에 쓰도록 내보냅니다. 링크는 만료되므로 빨리 사용하세요. 로그인 쿠키가 들어 있을 수 있으니 공유하지 마세요."
+          }
+        }
+      }
+    },
+    "用官网页面登录（账号密码或手机 App 扫码），登录后自动取得 Cookie，不用手动复制。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf der offiziellen Seite anmelden (Passwort oder QR-Scan mit der Handy-App); das Cookie wird automatisch übernommen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in on the official page (password or phone-app QR scan); the cookie is picked up automatically, no copying needed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous sur la page officielle (mot de passe ou scan QR avec l'app) ; le cookie est récupéré automatiquement."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公式ページでログイン（パスワードまたはスマホアプリで QR スキャン）。Cookie は自動で取得され、手動コピーは不要です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공식 페이지에서 로그인(비밀번호 또는 휴대폰 앱 QR 스캔)하면 쿠키를 자동으로 가져옵니다. 직접 복사할 필요가 없습니다."
+          }
+        }
+      }
+    },
+    "登录%@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei %@ anmelden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion à %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ にログイン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 로그인"
+          }
+        }
+      }
+    },
+    "自动重试（第 %lld/%lld 次）：": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatischer Neuversuch (%lld von %lld): "
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto retry (%lld of %lld): "
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvel essai automatique (%lld sur %lld) : "
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動再試行（%lld/%lld 回目）："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동 재시도(%lld/%lld회): "
+          }
+        }
+      }
+    },
+    "识别二维码：读取剪贴板里的图片，或选一张截图（也可以把图片拖到这里）": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR-Code aus dem Bild in der Zwischenablage oder einem Screenshot lesen (oder Bild hierher ziehen)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read a QR code from the clipboard image or a screenshot you pick (or drop an image here)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire un QR code depuis l'image du presse-papiers ou une capture choisie (ou déposez une image ici)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリップボードの画像か選んだスクリーンショットから QR コードを読み取ります（画像をここにドロップしても可）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클립보드 이미지나 선택한 스크린샷에서 QR 코드를 읽습니다(이미지를 여기로 끌어다 놓아도 됩니다)"
+          }
+        }
+      }
+    },
+    "边下边播：用播放器打开已下载的开头部分（IINA 或 VLC 效果最好）": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Während des Downloads abspielen: bereits geladenen Anfang im Player öffnen (IINA oder VLC am besten)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play while downloading: open the part already downloaded in a player (IINA or VLC work best)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire pendant le téléchargement : ouvrir le début déjà reçu dans un lecteur (IINA ou VLC conseillés)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロードしながら再生：ダウンロード済みの先頭部分をプレーヤーで開きます（IINA か VLC がおすすめ）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "받으면서 재생: 이미 받은 앞부분을 플레이어로 엽니다(IINA나 VLC 권장)"
+          }
+        }
+      }
+    },
+    "这个窗口不保存任何网页数据。登录信息只写入本机 OpenList，Sooogood 不读取你输入的账号密码。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Fenster speichert keine Webdaten. Die Anmeldung landet nur im lokalen OpenList; Sooogood liest dein Passwort nie."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This window keeps no web data. The sign-in goes only into OpenList on this Mac; Sooogood never reads the password you type."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette fenêtre ne conserve aucune donnée web. La connexion n'est enregistrée que dans OpenList sur ce Mac ; Sooogood ne lit jamais votre mot de passe."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このウィンドウはウェブデータを保存しません。ログイン情報はこの Mac の OpenList にだけ書き込まれ、Sooogood は入力したパスワードを読みません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 창은 웹 데이터를 저장하지 않습니다. 로그인 정보는 이 Mac의 OpenList에만 기록되며, Sooogood는 입력한 비밀번호를 읽지 않습니다."
+          }
+        }
+      }
+    },
+    "选择带二维码的截图或图片": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screenshot oder Bild mit QR-Code wählen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a screenshot or image with a QR code"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez une capture ou une image avec un QR code"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR コードを含むスクリーンショットか画像を選択"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR 코드가 있는 스크린샷이나 이미지를 선택하세요"
+          }
+        }
+      }
+    },
+    "链接有时效，导出后请尽快使用；文件里可能含登录 Cookie，不要分享。": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Links laufen ab, also bald verwenden; die Datei kann dein Login-Cookie enthalten, nicht weitergeben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Links expire, so use them soon; the file may contain your sign-in cookie, so don't share it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les liens expirent : utilisez-les vite ; le fichier peut contenir votre cookie de connexion, ne le partagez pas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リンクには期限があるので早めに使ってください。ログイン Cookie を含む場合があるので共有しないでください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "링크는 만료되므로 빨리 사용하세요. 로그인 쿠키가 들어 있을 수 있으니 공유하지 마세요."
+          }
+        }
+      }
+    },
+    "分享打不开（可能已失效或提取码不对）": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Freigabe lässt sich nicht öffnen (abgelaufen oder falscher Zugangscode)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The share won't open (it may have expired, or the access code is wrong)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le partage ne s'ouvre pas (expiré, ou code d'accès incorrect)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有を開けません（期限切れか、抽出コードが違う可能性があります）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공유를 열 수 없습니다(만료되었거나 추출 코드가 틀렸을 수 있습니다)"
+          }
+        }
+      }
+    },
+    "登录已过期，请重新登录": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmeldung abgelaufen, bitte erneut anmelden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign-in expired; please sign in again"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion expirée, reconnectez-vous"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログインの有効期限が切れました。もう一度ログインしてください"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인이 만료되었습니다. 다시 로그인하세요"
+          }
+        }
+      }
+    },
+    "纯直链": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reine Links"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plain links"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liens bruts"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直リンクのみ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "링크만"
+          }
+        }
+      }
+    },
+    "网盘没有给出「%@」的下载链接": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Laufwerk lieferte keinen Download-Link für „%@“"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The drive gave no download link for “%@”"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le service n'a fourni aucun lien pour « %@ »"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドライブが「%@」のダウンロードリンクを返しませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "드라이브가 '%@'의 다운로드 링크를 주지 않았습니다"
+          }
+        }
+      }
+    },
+    "网盘返回：%@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Laufwerk meldet: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The drive said: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le service a répondu : %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドライブの応答：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "드라이브 응답: %@"
+          }
+        }
+      }
+    },
+    "边下边播": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Während des Downloads abspielen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play while downloading"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire pendant le téléchargement"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロードしながら再生"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "받으면서 재생"
+          }
+        }
+      }
+    },
+    "识别二维码": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR-Code lesen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan QR code"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire le QR code"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR コードを読み取る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR 코드 읽기"
+          }
+        }
+      }
+    },
     "服务器返回 HTTP %lld": {
       "localizations": {
         "de": {

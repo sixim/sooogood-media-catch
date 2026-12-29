@@ -1,6 +1,8 @@
 #if !MEDIAFETCH_STORE_PROFILE
 import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
+import WebKit
 import MediaFetchCloud
 import MediaFetchCore
 
@@ -84,6 +86,9 @@ struct CloudView: View {
                     TextField("提取码", text: $accessCode)
                         .textFieldStyle(.roundedBorder)
                         .frame(width: 120)
+                    Button(action: scanQRCode) { Image(systemName: "qrcode.viewfinder") }
+                        .accessibilityLabel("识别二维码")
+                        .help("识别二维码：读取剪贴板里的图片，或选一张截图（也可以把图片拖到这里）")
                     Button("添加", action: addFromInput)
                         .buttonStyle(.borderedProminent)
                         .tint(MediaFetchTheme.cloudAccent)
@@ -106,6 +111,54 @@ struct CloudView: View {
                 }
             }
         }
+        .onDrop(of: [.image, .fileURL], isTargeted: nil) { providers in
+            readQRCode(from: providers)
+            return true
+        }
+    }
+
+    // MARK: QR codes
+
+    /// A share page that only shows a QR code: read it from the clipboard
+    /// image, or from a picture the user picks.
+    private func scanQRCode() {
+        let pasteboard = NSPasteboard.general
+        if let image = NSImage(pasteboard: pasteboard), let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil) {
+            addScanned(QRCodeReader.payloads(in: cgImage))
+            return
+        }
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.image]
+        panel.allowsMultipleSelection = true
+        panel.message = String(localized: "选择带二维码的截图或图片")
+        guard panel.runModal() == .OK else { return }
+        addScanned(panel.urls.flatMap(QRCodeReader.payloads(inFile:)))
+    }
+
+    private func readQRCode(from providers: [NSItemProvider]) {
+        for provider in providers {
+            if provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
+                _ = provider.loadObject(ofClass: URL.self) { url, _ in
+                    guard let url else { return }
+                    let payloads = QRCodeReader.payloads(inFile: url)
+                    Task { @MainActor in addScanned(payloads) }
+                }
+            } else if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
+                provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, _ in
+                    let payloads = data.map(QRCodeReader.payloads(in:)) ?? []
+                    Task { @MainActor in addScanned(payloads) }
+                }
+            }
+        }
+    }
+
+    private func addScanned(_ payloads: [String]) {
+        guard !payloads.isEmpty else {
+            service.errorMessage = String(localized: "图片里没有找到二维码")
+            return
+        }
+        input = (input.isEmpty ? "" : input + "\n") + payloads.joined(separator: "\n")
+        addFromInput()
     }
 
     private var engineText: String {
@@ -294,6 +347,11 @@ struct CloudJobRow: View {
                         if job.connections > 0 { Text("\(job.connections) 线程") }
                         if let eta { Text(eta) }
                     }
+                    if job.state == .failed, let at = job.autoRetryAt, at > Date() {
+                        Label {
+                            Text("自动重试（第 \((job.autoRetries ?? 0) + 1)/\(CloudService.maxAutoRetries) 次）：") + Text(at, style: .relative)
+                        } icon: { Image(systemName: "arrow.clockwise") }
+                    }
                     if let hash = job.sha256 { Text("SHA-256 \(hash.prefix(12))…").font(.caption.monospaced()) }
                     Spacer()
                 }
@@ -310,6 +368,11 @@ struct CloudJobRow: View {
         HStack(spacing: 6) {
             switch job.state {
             case .queued, .downloading:
+                if PlayWhileDownloading.canPlay(job) {
+                    Button { PlayWhileDownloading.open(job) } label: { Image(systemName: "play.rectangle") }
+                        .accessibilityLabel("边下边播")
+                        .help("边下边播：用播放器打开已下载的开头部分（IINA 或 VLC 效果最好）")
+                }
                 Button { service.pause(job.id) } label: { Image(systemName: "pause.fill") }.help("暂停")
                 Button { service.cancel(job.id) } label: { Image(systemName: "xmark") }.help("停止（保留已下载部分）")
             case .paused, .failed, .cancelled:
@@ -396,6 +459,7 @@ struct CloudBrowser: View {
     @State private var selection: Set<String> = []
     @State private var loading = false
     @State private var error: String?
+    @State private var exporting = false
 
     var body: some View {
         if !service.engineInstalled {
@@ -407,6 +471,14 @@ struct CloudBrowser: View {
                     Button { load(refresh: true) } label: { Image(systemName: "arrow.clockwise") }
                     breadcrumbs
                     Spacer()
+                    Menu("导出直链") {
+                        ForEach(CloudLinkExport.allCases, id: \.self) { format in
+                            Button(format.title) { export(entries.filter { selection.contains($0.path) }, as: format) }
+                        }
+                    }
+                    .fixedSize()
+                    .disabled(selection.isEmpty || exporting)
+                    .help("把选中文件的下载直链导出给 curl、aria2c 等工具。链接有时效，导出后请尽快使用；文件里可能含登录 Cookie，不要分享。")
                     Button("下载选中（\(selection.count)）") { download(entries.filter { selection.contains($0.path) }) }
                         .buttonStyle(.borderedProminent).tint(MediaFetchTheme.cloudAccent)
                         .disabled(selection.isEmpty)
@@ -488,6 +560,29 @@ struct CloudBrowser: View {
         }
     }
 
+    private func export(_ items: [OpenListEntry], as format: CloudLinkExport) {
+        exporting = true
+        Task {
+            defer { exporting = false }
+            do {
+                let links = try await service.exportLinks(items)
+                guard !links.isEmpty else { error = String(localized: "所选文件夹里没有文件"); return }
+                let panel = NSSavePanel()
+                panel.nameFieldStringValue = "sooogood-links.\(format.fileExtension)"
+                panel.message = String(localized: "链接有时效，导出后请尽快使用；文件里可能含登录 Cookie，不要分享。")
+                guard panel.runModal() == .OK, let url = panel.url else { return }
+                try format.render(links).write(to: url, atomically: true, encoding: .utf8)
+                if format == .curl {
+                    try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: url.path)
+                } else {
+                    try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+                }
+                error = nil
+                NSWorkspace.shared.activateFileViewerSelecting([url])
+            } catch { self.error = error.localizedDescription }
+        }
+    }
+
     private func download(_ items: [OpenListEntry]) {
         Task {
             do {
@@ -510,6 +605,7 @@ struct CloudAccounts: View {
     @State private var saving = false
     @State private var error: String?
     @State private var pendingRemoval: OpenListStorage?
+    @State private var webLogin: CloudProvider?
 
     private let accountProviders: [CloudProvider] = [.baidu, .quark, .aliyun, .pan115, .pan123, .tianyi, .thunder, .uc, .pikpak,
                                                       .dropbox, .googleDrive, .oneDrive, .mega, .terabox, .lanzou]
@@ -552,6 +648,14 @@ struct CloudAccounts: View {
             }
             .task { _ = try? await service.ensureEngine(); pickDriver() }
             .onChange(of: provider) { _, _ in pickDriver() }
+            .sheet(item: $webLogin) { provider in
+                CloudWebLoginSheet(provider: provider) { cookie in
+                    webLogin = nil
+                    guard let cookie, let driver = service.driver(named: driverName) else { return }
+                    values["cookie"] = cookie
+                    save(driver)
+                }
+            }
             .onChange(of: service.drivers.count) { _, _ in pickDriver() }
             .confirmationDialog("移除这个网盘账号？", isPresented: Binding(get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } })) {
                 Button("移除", role: .destructive) {
@@ -584,6 +688,15 @@ struct CloudAccounts: View {
                             ForEach(available, id: \.self) { Text($0).tag($0) }
                         }
                         .frame(maxWidth: 240)
+                    }
+                }
+                if let driver = service.driver(named: driverName), CloudWebLogin.site(for: provider) != nil,
+                   driver.fields.contains(where: { $0.name == "cookie" }) {
+                    HStack(spacing: 8) {
+                        Button("在应用内登录\(provider.displayName)…") { webLogin = provider }
+                            .buttonStyle(.borderedProminent).tint(MediaFetchTheme.cloudAccent).disabled(saving)
+                        Text("用官网页面登录（账号密码或手机 App 扫码），登录后自动取得 Cookie，不用手动复制。")
+                            .font(.caption).foregroundStyle(MediaFetchTheme.secondaryText)
                     }
                 }
                 if let driver = service.driver(named: driverName) {
@@ -642,6 +755,149 @@ struct CloudAccounts: View {
             } catch {
                 self.error = error.localizedDescription
             }
+        }
+    }
+}
+
+// MARK: - In-app drive login
+
+extension CloudProvider: @retroactive Identifiable {
+    public var id: String { rawValue }
+}
+
+/// The drive's own login page in a throwaway WebKit session: nothing is kept
+/// in the app's web storage, and no form field is read. When the session
+/// cookie appears, the drive's cookies are handed to OpenList as the account.
+@MainActor
+final class CloudWebLoginModel: NSObject, ObservableObject, WKNavigationDelegate, WKHTTPCookieStoreObserver {
+    let provider: CloudProvider
+    @Published var cookie: String?
+    @Published var host = ""
+    @Published var loading = false
+    let webView: WKWebView
+
+    init(provider: CloudProvider) {
+        self.provider = provider
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .nonPersistent()
+        webView = WKWebView(frame: .zero, configuration: configuration)
+        // Drive sites offer their full login (QR code included) to desktop Chrome.
+        webView.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+        super.init()
+        webView.navigationDelegate = self
+        configuration.websiteDataStore.httpCookieStore.add(self)
+    }
+
+    func load() {
+        guard let site = CloudWebLogin.site(for: provider) else { return }
+        loading = true
+        webView.load(URLRequest(url: site.page))
+    }
+
+    nonisolated func cookiesDidChange(in cookieStore: WKHTTPCookieStore) {
+        Task { @MainActor in await self.check() }
+    }
+
+    func check() async {
+        let cookies = await webView.configuration.websiteDataStore.httpCookieStore.allCookies()
+        cookie = CloudWebLogin.cookieHeader(cookies, for: provider)
+    }
+
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { host = webView.url?.host ?? "" }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        loading = false
+        Task { await check() }
+    }
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { loading = false }
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { loading = false }
+}
+
+private struct CloudLoginWebView: NSViewRepresentable {
+    let webView: WKWebView
+    func makeNSView(context: Context) -> WKWebView { webView }
+    func updateNSView(_ nsView: WKWebView, context: Context) {}
+}
+
+struct CloudWebLoginSheet: View {
+    @StateObject private var model: CloudWebLoginModel
+    let done: (String?) -> Void
+
+    init(provider: CloudProvider, done: @escaping (String?) -> Void) {
+        _model = StateObject(wrappedValue: CloudWebLoginModel(provider: provider))
+        self.done = done
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Image(systemName: "person.crop.circle.badge.checkmark").font(.title2).foregroundStyle(MediaFetchTheme.cloudAccent)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("登录\(model.provider.displayName)").font(.title3.bold())
+                    Label(model.host.isEmpty ? String(localized: "官网页面") : model.host, systemImage: "lock").font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                if model.loading { ProgressView().controlSize(.small) }
+                Button("重新载入", systemImage: "arrow.clockwise") { model.load() }
+                Button("取消") { done(nil) }
+            }
+            .padding(16)
+            Divider()
+            CloudLoginWebView(webView: model.webView).frame(maxWidth: .infinity, maxHeight: .infinity)
+            Divider()
+            HStack(spacing: 12) {
+                Image(systemName: model.cookie == nil ? "hourglass" : "checkmark.circle.fill")
+                    .foregroundStyle(model.cookie == nil ? MediaFetchTheme.secondaryText : MediaFetchTheme.success)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(model.cookie == nil ? String(localized: "在上方登录（账号密码，或用手机 App 扫页面上的二维码）")
+                                             : String(localized: "已登录，可以保存"))
+                        .font(.callout)
+                    Text("这个窗口不保存任何网页数据。登录信息只写入本机 OpenList，Sooogood 不读取你输入的账号密码。")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button("保存并连接") { done(model.cookie) }
+                    .buttonStyle(.borderedProminent).tint(MediaFetchTheme.cloudAccent)
+                    .disabled(model.cookie == nil)
+            }
+            .padding(16)
+        }
+        .frame(minWidth: 820, idealWidth: 900, minHeight: 620, idealHeight: 720)
+        .onAppear { model.load() }
+    }
+}
+
+// MARK: - Play while downloading
+
+/// Opens the front of a file that is still downloading in a player. Chunks
+/// arrive front to back, so once a few megabytes sit at the start without a
+/// gap, a player can begin while the rest comes in.
+enum PlayWhileDownloading {
+    static let mediaExtensions: Set<String> = ["mp4", "m4v", "mov", "mkv", "webm", "avi", "ts", "m2ts", "flv", "wmv", "mpg", "mpeg",
+                                               "mp3", "m4a", "aac", "flac", "wav", "aif", "aiff", "ogg", "opus"]
+    static let minimumBytes: Int64 = 16 << 20
+    private static let players = ["com.colliderli.iina", "org.videolan.vlc", "io.mpv"]
+
+    static func canPlay(_ job: CloudJob) -> Bool {
+        guard job.state == .downloading, job.partFilePath != nil else { return false }
+        guard mediaExtensions.contains((job.title as NSString).pathExtension.lowercased()) else { return false }
+        return (job.contiguous ?? 0) >= min(minimumBytes, job.total ?? minimumBytes)
+    }
+
+    static func open(_ job: CloudJob) {
+        guard let part = job.partFilePath else { return }
+        // Players pick their demuxer by extension, so a link with the real one
+        // points at the growing part file.
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("SooogoodPlay", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let link = folder.appendingPathComponent(job.id.uuidString.prefix(8) + "-" + job.title)
+        try? FileManager.default.removeItem(at: link)
+        do { try FileManager.default.createSymbolicLink(at: link, withDestinationURL: URL(fileURLWithPath: part)) }
+        catch { return }
+        let workspace = NSWorkspace.shared
+        if let player = players.lazy.compactMap({ workspace.urlForApplication(withBundleIdentifier: $0) }).first {
+            workspace.open([link], withApplicationAt: player, configuration: NSWorkspace.OpenConfiguration())
+        } else {
+            workspace.open(link)
         }
     }
 }

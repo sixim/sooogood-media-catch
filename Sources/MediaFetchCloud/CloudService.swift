@@ -9,6 +9,9 @@ public struct CloudJob: Codable, Identifiable, Equatable, Sendable {
         case direct(url: String, referer: String?)
         /// A file inside a drive mounted in the local OpenList engine.
         case openList(path: String, provider: CloudProvider?)
+        /// A file of a Quark or UC share, downloaded without saving it into
+        /// the user's own drive. `token` is the share's per-file token.
+        case share(provider: CloudProvider, pwdID: String, passcode: String?, fid: String, token: String)
     }
 
     public enum State: String, Codable, Sendable {
@@ -30,6 +33,14 @@ public struct CloudJob: Codable, Identifiable, Equatable, Sendable {
     public var connections: Int
     /// Set while the server throttles this download (429/503) and it waits.
     public var waitingUntil: Date? = nil
+    /// Bytes from the start already on disk without a gap (for playing early).
+    public var contiguous: Int64? = nil
+    /// The growing `.sooogood-part` file while the download runs.
+    public var partFilePath: String? = nil
+    /// Automatic retries used after network failures (at most `CloudService.maxAutoRetries`).
+    public var autoRetries: Int? = nil
+    /// When a failed job is retried by itself.
+    public var autoRetryAt: Date? = nil
     public var filePath: String?
     public var manifestPath: String?
     public var sha256: String?
@@ -45,6 +56,7 @@ public struct CloudJob: Codable, Identifiable, Equatable, Sendable {
 
     public var provider: CloudProvider? {
         if case .openList(_, let provider) = source { return provider }
+        if case .share(let provider, _, _, _, _) = source { return provider }
         if case .direct(let url, _) = source, let url = URL(string: url) { return CloudShareLink.parse(url)?.provider }
         return nil
     }
@@ -97,6 +109,12 @@ public final class CloudService: ObservableObject {
     public nonisolated static let maxConcurrentKey = "MediaFetch.cloud.maxConcurrent"
     public nonisolated static let connectionsKey = "MediaFetch.cloud.connections"
     public nonisolated static let speedLimitKey = "MediaFetch.cloud.speedLimitKBps"
+    /// Failed by the network: retried by itself after `autoRetryDelay`, twice.
+    public nonisolated static let maxAutoRetries = 2
+    var autoRetryDelay: TimeInterval = 180
+    /// Connections per download, and downloads at once, on a hard disk.
+    nonisolated static let rotationalConnections = 4
+    var isRotational: (URL) -> Bool = { VolumeKind.isRotational($0) }
 
     public nonisolated static var historyURL: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -130,6 +148,8 @@ public final class CloudService: ObservableObject {
             OpenListEngine.findExecutable().map { OpenListEngine(configuration: .init(executable: $0)) }
         }
         if client != nil { engineStatus = .running }
+        // A retry that was waiting when the app quit still happens.
+        for job in jobs where job.state == .failed && job.autoRetryAt != nil { scheduleAutoRetry(job.id) }
     }
 
     public var engineInstalled: Bool { client != nil || OpenListEngine.findExecutable() != nil }
@@ -253,6 +273,17 @@ public final class CloudService: ObservableObject {
         if let direct = share.directDownloadURL {
             return .queued([addDirect(direct, directory: directory)])
         }
+        if let flavor = QuarkShareClient.Flavor(share.provider) {
+            // Quark and UC: download the shared files without saving them.
+            // If the drive refuses (guest quota, expired login), fall back to
+            // saving the share into the user's own drive.
+            do {
+                let jobs = try await addShareWithoutSaving(share, flavor: flavor, directory: directory ?? defaultDirectory)
+                if !jobs.isEmpty { return .queued(jobs) }
+            } catch {
+                errorMessage = String(localized: "免转存没有成功（\(error.localizedDescription)），改为保存到自己网盘再下载")
+            }
+        }
         if share.provider.savesShareToOwnDrive {
             if engineStatus == .running { await refreshStorages() }
             let account = storages.first { $0.provider == share.provider && !$0.isShareMount && $0.isWorking }
@@ -274,6 +305,44 @@ public final class CloudService: ObservableObject {
         try await client.createStorage(driver: driver.name, mountPath: mount, addition: addition, remark: share.url.absoluteString)
         await refreshStorages()
         return .mounted(path: mount)
+    }
+
+    /// The signed-in cookie of a drive account in the engine, if any.
+    func accountCookie(for provider: CloudProvider) async -> String? {
+        if client == nil, engineInstalled { _ = try? await ensureEngine() }
+        if engineStatus == .running, storages.isEmpty { await refreshStorages() }
+        return storages.first { $0.provider == provider && !$0.isShareMount && $0.isWorking }?
+            .addition["cookie"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    /// Lists a Quark/UC share and queues every file, keeping its folders.
+    private func addShareWithoutSaving(_ share: CloudShareLink, flavor: QuarkShareClient.Flavor, directory: URL) async throws -> [CloudJob] {
+        let client = QuarkShareClient(flavor: flavor, cookie: await accountCookie(for: share.provider),
+                                      session: URLSession(configuration: sessionConfiguration))
+        let stoken = try await client.openShare(pwdID: share.shareID, passcode: share.accessCode)
+        let files = try await client.walk(pwdID: share.shareID, stoken: stoken)
+        // Ask for one link first: a share the drive will not serve without
+        // saving fails here, before anything is queued.
+        if let first = files.first?.0, try await client.links(pwdID: share.shareID, stoken: stoken, items: [first])[first.fid] == nil {
+            throw QuarkShareClient.ShareError.noLink(first.name)
+        }
+        let batch = files.count > 1 ? UUID() : nil
+        let jobs = files.map { item, folder -> CloudJob in
+            let target = folder.isEmpty ? directory : directory.appendingPathComponent(folder, isDirectory: true)
+            var job = makeJob(title: item.name, source: .share(provider: share.provider, pwdID: share.shareID, passcode: share.accessCode,
+                                                               fid: item.fid, token: item.token), directory: target)
+            job.total = item.size > 0 ? item.size : nil
+            if let batch {
+                job.batchID = batch
+                job.batchRoot = directory.path
+            }
+            return job
+        }
+        try Self.checkSpace(for: jobs, at: directory)
+        self.jobs.insert(contentsOf: jobs, at: 0)
+        persist()
+        pump()
+        return jobs
     }
 
     /// Queues files or whole folders from the engine, keeping the folder
@@ -303,10 +372,49 @@ public final class CloudService: ObservableObject {
                 added.append(job)
             }
         }
+        try Self.checkSpace(for: added, at: base)
         jobs.insert(contentsOf: added, at: 0)
         persist()
         pump()
         return added
+    }
+
+    /// Refuses a batch the target disk cannot hold, before anything starts,
+    /// instead of failing halfway through a folder.
+    nonisolated static func checkSpace(for jobs: [CloudJob], at directory: URL,
+                                       available: Int64? = nil) throws {
+        let needed = jobs.reduce(Int64(0)) { $0 + ($1.total ?? 0) }
+        guard needed > 0 else { return }
+        var probe = directory
+        while !FileManager.default.fileExists(atPath: probe.path) && probe.pathComponents.count > 1 {
+            probe.deleteLastPathComponent()
+        }
+        guard let free = available ?? SegmentedDownload.availableBytes(at: probe) else { return }
+        if free < needed + (64 << 20) { throw HTTPDownloadError.notEnoughSpace(needed: needed, available: free) }
+    }
+
+    // MARK: Link export
+
+    /// Resolves the download links of files (folders are walked) for another
+    /// downloader. Links are signed and expire, so export right before use.
+    public func exportLinks(_ entries: [OpenListEntry]) async throws -> [ExportedLink] {
+        let client = try await ensureEngine()
+        var links: [ExportedLink] = []
+        for entry in entries {
+            if entry.isDirectory {
+                let root = SegmentedDownload.sanitized(entry.name)
+                for (file, relative) in try await client.walk(entry.path) {
+                    let folder = (relative as NSString).deletingLastPathComponent
+                    let link = try await client.downloadLink(for: file.path)
+                    links.append(ExportedLink(fileName: file.name, folder: folder.isEmpty ? root : root + "/" + folder,
+                                              url: link.url, headers: link.headers))
+                }
+            } else {
+                let link = try await client.downloadLink(for: entry.path)
+                links.append(ExportedLink(fileName: entry.name, url: link.url, headers: link.headers))
+            }
+        }
+        return links
     }
 
     /// Hands a magnet or link to a drive's own offline downloader (115,
@@ -335,7 +443,9 @@ public final class CloudService: ObservableObject {
     }
 
     public func resume(_ id: UUID) {
-        update(id) { if [.paused, .failed, .cancelled].contains($0.state) { $0.state = .queued; $0.error = nil } }
+        update(id) {
+            if [.paused, .failed, .cancelled].contains($0.state) { $0.state = .queued; $0.error = nil; $0.autoRetryAt = nil }
+        }
         persist()
         pump()
     }
@@ -360,20 +470,44 @@ public final class CloudService: ObservableObject {
     // MARK: Queue
 
     func pump() {
-        let busy = jobs.filter { $0.state == .downloading }.count
-        guard busy < maxConcurrentJobs else { return }
-        // Oldest first, so a folder downloads in order.
+        var busy = jobs.filter { $0.state == .downloading }
+        guard busy.count < maxConcurrentJobs else { return }
+        // Oldest first, so a folder downloads in order. A hard disk takes one
+        // download at a time: two would make its head jump between files.
         let next = jobs.filter { $0.state == .queued && running[$0.id] == nil }.sorted { $0.createdAt < $1.createdAt }
-        for job in next.prefix(maxConcurrentJobs - busy) { start(job) }
+        for job in next where busy.count < maxConcurrentJobs {
+            if onHardDisk(job), busy.contains(where: { self.onHardDisk($0) && self.sameVolume($0, job) }) { continue }
+            start(job)
+            busy.append(job)
+        }
+    }
+
+    private func onHardDisk(_ job: CloudJob) -> Bool {
+        isRotational(URL(fileURLWithPath: Self.existingAncestor(job.destinationDirectory)))
+    }
+
+    private func sameVolume(_ a: CloudJob, _ b: CloudJob) -> Bool {
+        func volume(_ job: CloudJob) -> URL? {
+            (try? URL(fileURLWithPath: Self.existingAncestor(job.destinationDirectory)).resourceValues(forKeys: [.volumeURLKey]))?.volume
+        }
+        return volume(a) == volume(b)
+    }
+
+    nonisolated static func existingAncestor(_ path: String) -> String {
+        var url = URL(fileURLWithPath: path)
+        while !FileManager.default.fileExists(atPath: url.path) && url.pathComponents.count > 1 { url.deleteLastPathComponent() }
+        return url.path
     }
 
     private func start(_ job: CloudJob) {
-        update(job.id) { $0.state = .downloading; $0.error = nil }
+        update(job.id) { $0.state = .downloading; $0.error = nil; $0.autoRetryAt = nil }
         let id = job.id
         Task { [weak self] in
             guard let self else { return }
             do {
-                let (request, refresher) = try await self.makeRequest(for: job)
+                var (request, refresher) = try await self.makeRequest(for: job)
+                if case .direct = job.source {} else { request.nameIsKnown = true }
+                if self.onHardDisk(job) { request.connections = min(request.connections, Self.rotationalConnections) }
                 let download = SegmentedDownload(request: request, configuration: self.sessionConfiguration, refreshLink: refresher)
                 guard self.jobs.first(where: { $0.id == id })?.state == .downloading else { return }
                 self.running[id] = download
@@ -410,6 +544,20 @@ public final class CloudService: ObservableObject {
             return (HTTPDownloadRequest(url: link.url, headers: link.headers, destinationDirectory: directory,
                                         suggestedName: job.title, connections: connections,
                                         maxBytesPerSecond: maxBytesPerSecond), refresher)
+        case .share(let provider, let pwdID, let passcode, let fid, let token):
+            guard let flavor = QuarkShareClient.Flavor(provider) else { throw OpenListError.unsupported(provider.displayName) }
+            let client = QuarkShareClient(flavor: flavor, cookie: await accountCookie(for: provider),
+                                          session: URLSession(configuration: sessionConfiguration))
+            let item = QuarkShareClient.Item(fid: fid, name: job.title, size: job.total ?? 0, isDirectory: false, token: token)
+            let link = try await client.link(pwdID: pwdID, passcode: passcode, item: item)
+            // The links last about five minutes: a 403 fetches a fresh one.
+            let refresher: SegmentedDownload.LinkRefresher = {
+                let fresh = try await client.link(pwdID: pwdID, passcode: passcode, item: item)
+                return (fresh.url, fresh.headers)
+            }
+            return (HTTPDownloadRequest(url: link.url, headers: link.headers, destinationDirectory: directory,
+                                        suggestedName: job.title, connections: Self.connections(for: provider, preferred: connectionsPerJob),
+                                        maxBytesPerSecond: maxBytesPerSecond), refresher)
         }
     }
 
@@ -437,6 +585,8 @@ public final class CloudService: ObservableObject {
             job.bytesPerSecond = progress.bytesPerSecond
             job.connections = progress.connections
             job.waitingUntil = progress.waitingUntil
+            job.contiguous = progress.contiguous
+            job.partFilePath = progress.partFile?.path
         }
         if Date().timeIntervalSince(lastProgressSave) > 5 {
             lastProgressSave = Date()
@@ -455,10 +605,42 @@ public final class CloudService: ObservableObject {
                 if job.state == .downloading || job.state == .queued {
                     job.state = .failed
                     job.error = error.localizedDescription
+                    if Self.isRetriable(error), (job.autoRetries ?? 0) < Self.maxAutoRetries {
+                        job.autoRetryAt = Date().addingTimeInterval(autoRetryDelay)
+                    }
                 }
             }
         }
         persist()
+        scheduleAutoRetry(id)
+    }
+
+    /// Network trouble that may pass by itself; a full disk, a missing file or
+    /// a refused request will not, so those wait for the user.
+    nonisolated static func isRetriable(_ error: Error) -> Bool {
+        switch error as? HTTPDownloadError {
+        case .transport?, .throttled?, .linkExpired?, .incomplete?: return true
+        case .httpStatus(let code)?: return (500...599).contains(code) || code == 408
+        case nil: return (error as? URLError) != nil
+        default: return false
+        }
+    }
+
+    private func scheduleAutoRetry(_ id: UUID) {
+        guard let at = jobs.first(where: { $0.id == id })?.autoRetryAt else { return }
+        Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(max(0, at.timeIntervalSinceNow) * 1_000_000_000))
+            guard let self, let job = self.jobs.first(where: { $0.id == id }),
+                  job.state == .failed, job.autoRetryAt == at else { return }
+            self.update(id) {
+                $0.autoRetries = ($0.autoRetries ?? 0) + 1
+                $0.autoRetryAt = nil
+                $0.state = .queued
+                $0.error = nil
+            }
+            self.persist()
+            self.pump()
+        }
     }
 
     private func finish(_ id: UUID, file: URL) async {
@@ -472,6 +654,8 @@ public final class CloudService: ObservableObject {
             job.filePath = file.path
             job.bytesPerSecond = 0
             job.connections = 0
+            job.partFilePath = nil
+            job.contiguous = nil
             if let size = (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) {
                 job.received = size
                 job.total = size
@@ -546,6 +730,7 @@ enum CloudManifestWriter {
         switch job.source {
         case .direct(let url, _): source = Self.redacted(url)
         case .openList(let path, _): source = path
+        case .share(let provider, let pwdID, _, _, _): source = "\(provider.rawValue)-share:\(pwdID)"
         }
         let manifestURL: URL
         let relative: String

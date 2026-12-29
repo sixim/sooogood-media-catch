@@ -31,8 +31,8 @@ curl -fsSL https://raw.githubusercontent.com/sixim/sooogood-media-catch/main/ins
 - **创作者工具箱** —— 硬件 ProRes Proxy / LT / 422、DNxHR、H.264 代理、HEVC、无损抽音轨、WAV、GIF，以及本机 whisper.cpp 转录。
 - **课程与播放列表** —— YouTube 播放列表、Udemy、B 站课堂按章节展开；受 DRM 保护的课时自动跳过。
 - **Torrent** —— 磁力链接和 `.torrent` 文件由本机私有的 Transmission 引擎下载，支持选文件、顺序下载和做种限制。
-- **网盘与直链** —— 百度、夸克、阿里、115、123、天翼、迅雷、UC、蓝奏、PikPak、Dropbox、Google Drive、OneDrive、MEGA、TeraBox 共 15 家。网盘账号经本机私有的 [OpenList](https://github.com/OpenListTeam/OpenList) 引擎接入（只监听本机，管理员密码在钥匙串），在应用里浏览网盘、勾选文件或整个文件夹下载。分享文字整段粘贴，提取码自动识别；百度、夸克等没有分享驱动的网盘，会打开分享页引导你先「保存到网盘」。
-- **下载管理器** —— 每个文件多线程分段下载，断点续传跨重启有效，链接过期自动换新、断线重试、限速、磁盘空间预检、从不覆盖，每个文件写入 SHA-256 清单。百度、夸克等对连接数敏感的网盘自动降低线程数。不绕过任何网盘的限速或付费机制。
+- **网盘与直链** —— 百度、夸克、阿里、115、123、天翼、迅雷、UC、蓝奏、PikPak、Dropbox、Google Drive、OneDrive、MEGA、TeraBox 共 15 家。网盘账号经本机私有的 [OpenList](https://github.com/OpenListTeam/OpenList) 引擎接入（只监听本机，管理员密码在钥匙串），在应用里浏览网盘、勾选文件或整个文件夹下载。分享文字整段粘贴，提取码自动识别；夸克、UC 分享**免转存**直接下载；百度等没有分享驱动的网盘，会打开分享页引导你先「保存到网盘」。夸克、UC、115、TeraBox 可以**在应用内登录**官网页面（账号密码或手机 App 扫码），自动取得 Cookie；分享页只给二维码时，截图即可识别。
+- **下载管理器** —— 每个文件多线程按顺序分块下载，可以**边下边播**（IINA / VLC），断点续传跨重启有效，链接过期自动换新、网络失败 3 分钟后自动重试、限速、整批排队前先查磁盘空间、机械硬盘自动降并发、可导出直链给 curl / aria2c、从不覆盖，每个文件写入 SHA-256 清单。百度、夸克等对连接数敏感的网盘自动降低线程数。不绕过任何网盘的限速或付费机制。
 - **RSS 自动下载** —— 订阅种子站 / 字幕组的 RSS、Atom（含 nyaa / torrent 扩展），按包含、排除、正则、大小规则自动下载；同一集只下一次，新订阅不会一口气下完旧内容。
 - **自动抓取** —— 可选的剪贴板识别：复制网盘分享、文件直链、磁力或视频链接，顶部弹出「添加」。另有 Chrome / Firefox 扩展（`BrowserExtension/`）：右键发送、扫描整页链接、接管大文件下载，通过本机 `sooogood://` 交给应用，不传 Cookie，每次都先确认。
 - **AI agent（MCP）** —— `sooogood-mcp` 让 Claude Code、Hermes 等 agent 解析、入队、查询并发送到达芬奇；不开放任何删除操作。
