@@ -58,16 +58,16 @@ Sooogood Media Catch v0.23 发布 🎬
 
 ## X / Twitter (English)
 
-**Post 1**
+**Post 1**（≤280 字符，含链接按 23 计）
 Sooogood Media Catch v0.23 is out 🎬
 
 One Mac app for cloud drives, torrents and video:
-· 15 cloud drives, no drive apps to install
-· 8 connections per file, resume across restarts
+· 15 cloud drives, no drive apps needed
+· 8 connections per file, resumes after restarts
 · RSS feeds that download for you
-· Copy a link or right-click in your browser, and it's caught
+· Copy a link and it's caught
 
-Open source, runs locally.
+Open source.
 github.com/sixim/sooogood-media-catch
 
 **Post 2 (reply / thread)**
